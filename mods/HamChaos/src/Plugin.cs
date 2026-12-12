@@ -28,7 +28,7 @@ namespace HamChaos {
         static void Write(string key, int value) { EClass.player.dialogFlags[Prefix + key] = value; }
         static int Date() {
             var d = EClass.world.date;
-            return d.year * 10000 + d.month * 100 + d.day;
+            return Laws.CalendarDay(d.year, d.month, d.day);
         }
 
         static Laws Deck(int seed) {
@@ -104,7 +104,7 @@ namespace HamChaos {
             var pc = EClass.pc;
             if (pc.isDead) { Finish(seed); return; }
             int turn = EClass.player.stats.turns, last = Read("turn"), date = Date();
-            int elapsed = Laws.Advance(Read("date"), date);
+            int elapsed = Math.Max(0, date - Read("date"));
             if (turn <= last && elapsed == 0) return;
             var laws = Deck(seed);
             int day = Read("day") + elapsed;

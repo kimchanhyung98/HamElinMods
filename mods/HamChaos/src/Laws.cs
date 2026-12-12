@@ -27,10 +27,9 @@ namespace HamChaos {
             return (day + Order.Length - 1 - Array.IndexOf(Order, law)) / Order.Length;
         }
 
-        internal static int Advance(int previous, int date) {
-            if (date <= previous) return 0;
-            // Dates are YYYYMMDD. Across months only count the days in the new month that we know passed.
-            return previous / 100 == date / 100 ? date - previous : Math.Max(1, date % 100);
+        // Elin advances the month after 30 days and the year after 12 months.
+        internal static int CalendarDay(int year, int month, int day) {
+            return (year * 12 + month - 1) * 30 + day;
         }
 
         internal static int Pulses(int lastTurn, int turn, int start) {

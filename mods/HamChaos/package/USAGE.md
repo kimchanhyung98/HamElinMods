@@ -39,8 +39,7 @@ Hunger and sleepiness increases stop at the game's maximum.
 ## Timing and saves
 
 - Days advance when the in-game date moves forward.
-  A jump within a month counts every date crossed.
-  On a jump across months only the elapsed dates of the destination month count.
+  Travel and other time skips count every day crossed, even across months or years.
 - The game can process several turns between frames.
   The laws use your position, load, money and net change in hunger at the end of the interval for all those turns.
 - Save normally to keep the run and score.
