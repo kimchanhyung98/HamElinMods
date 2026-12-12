@@ -310,6 +310,7 @@ Ham Smart Storage steps, each written as `call|HamSmartStorage.Automation|Run|<s
 | Step | Effect |
 |---|---|
 | `ability`, `icon` | Check that the Smart Storage ability is registered and known, or that it uses its custom blue chest icon. |
+| `test-return-report`, `options\|<step>` | Check return totals, depletion, local minimums and missing containers, or drive the settings window on `ham.smartstorage/returns`. |
 | `open`, `use`, `close`, `state` | Open the window directly or through the ability, close it, or log live state, scope, counts, size, active filters and drag state. |
 | `select\|key`, `select-box\|idx`, `select-snap\|idx`, `star\|idx`, `clear-favorites` | Pick a sidebar node (`all`, `box:<uid>`, `cat:<id>`), pick a container or snapshot by index, toggle a container's favorite star, or clear favorites. |
 | `search\|text`, `popover\|status·effect·sort·close`, `status\|kind`, `toggle-cat\|idx`, `toggle-effect\|idx`, `sort\|kind\|asc·desc`, `clear-filters` | Filter and sort the grid or open/close toolbar popovers. |
@@ -317,7 +318,6 @@ Ham Smart Storage steps, each written as `call|HamSmartStorage.Automation|Run|<s
 | `drag-start\|idx`, `drag-cancel`, `shift-withdraw\|idx`, `withdraw\|idx\|amt`, `deposit\|idx\|amt`, `dump`, `dump-mode\|0·1`, `access\|direct·walk` | Test native drag, Shift/direct withdraw and deposit, bulk dump, dump rule mode, or access mode. |
 | `box-config\|idx[\|keep[\|submenu[\|x\|y]]]`, `box-config-close` | Open Elin's native container configuration menu (optionally kept open on a submenu at screen position `x,y`) or close it. |
 | `shift-preview\|idx·off`, `drag-pan\|dy`, `check-dist-shift`, `open-settings`, `close-settings` | Test Shift destination highlighting without scrolling, confirm drag never pans the grid, verify strict Shift distribution checks, or open/close the mod's Ham settings page. |
-| `test-return-report`, `options\|<step>` | Check return totals, depletion, local minimums and missing containers, or drive the settings window on `ham.smartstorage/returns`. |
 | `seed-sample`, `zone-name\|text`, `tooltips\|on·off`, `snapshot-save`, `clear-snaps` | Seed sample containers and items in an isolated base copy, set the current zone's display name (for English clip captures on a Korean save), mute stray hover tooltips during unattended clip captures, capture a snapshot, or clear saved snapshots. |
 
 ## Run only the mods of this repository
