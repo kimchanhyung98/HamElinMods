@@ -6,6 +6,8 @@ Reach both goals in either order.
 1. Leave your base or tent with at most 12 unequipped stacks.
    Each bag and each stack inside it use a slot.
    A stack of many items still uses one slot.
+   Ability shortcuts in your bag or on the hotbar use no slots.
+   Unequipped items on the hotbar still count.
 2. Choose **Esc → Ham → Ironman challenge** and confirm.
    The game must be able to detect crafting actions before a run can start.
 3. Read the counters at the upper left in order of turns, distinct places and occupied slots.
