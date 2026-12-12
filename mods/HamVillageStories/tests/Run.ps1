@@ -1,0 +1,50 @@
+$ErrorActionPreference = 'Stop'
+$src = Join-Path $PSScriptRoot '../src'
+$references = @((Get-ChildItem "$PSHOME/ref/*.dll").FullName) + "$PSHOME/Newtonsoft.Json.dll"
+$cases = @'
+using System.Collections.Generic;
+using HamVillageStories;
+
+public static class NewsTests {
+    static void Check(bool ok, string test) {
+        if (!ok) throw new System.Exception(test);
+    }
+
+    public static void Run(string root) {
+        var file = RecordFile.PathFor(root, "slot", false);
+        var book = RecordFile.Read(file);
+        var present = new List<Resident>();
+        Check(!book.Observe("1", 1, "Town", present), "no residents");
+        present.Add(new Resident { Id = 7, Name = "A", X = 2, Z = 2, Level = 3 });
+        Check(book.Observe("1", 1, "Town", present) && book.Stories.Count == 1, "first count");
+        present[0] = new Resident { Id = 7, Name = "A", X = 3, Z = 2, Level = 4, Doing = Activity.Music };
+        Check(book.Observe("1", 1, "Town", present) && book.Stories.Count == 4, "movement, growth and music");
+        Check(book.Stories[2].Number == 4 && book.Stories[3].Name == "A", "reported details");
+        Check(!book.Observe("1", 1, "Town", present), "no repeats");
+        present.Add(new Resident { Id = 8, Name = "B", Doing = Activity.Music });
+        Check(book.Observe("1", 1, "Town", present) && book.Stories[4].Name == "B", "another musician");
+        RecordFile.Write(file, book);
+        book = RecordFile.Read(file);
+        Check(!book.Observe("1", 1, "Town", present), "no duplicate after reload");
+        Check(book.Observe("1", 2, "Camp", present) && book.Stories.Count == 8, "another base");
+        book.Leave();
+        present[1] = new Resident { Id = 8, Name = "B", Level = 5, X = 10 };
+        Check(!book.Observe("1", 2, "Camp", present), "no inferred activity while away");
+        Check(book.Observe("2", 2, "Camp", present) && book.Stories.Count == 10, "next day");
+        Check(RecordFile.Read(RecordFile.PathFor(root, "slot", true)).Stories.Count == 0, "cloud separation");
+        for (int d = 3; d < 210; d++) book.Observe(d.ToString(), 2, "Camp", present);
+        RecordFile.Write(file, book);
+        Check(RecordFile.Read(file).Stories.Count == 200 && book.Stories[199].Date == "209", "keep newest");
+    }
+}
+'@
+$folder = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))
+try {
+    $file = Join-Path $folder 'Cases.cs'
+    Set-Content -LiteralPath $file -Value $cases -Encoding utf8
+    Add-Type -Path @("$src/Gazette.cs", "$src/RecordFile.cs", $file) -ReferencedAssemblies $references -CompilerOptions "/nowarn:1701"
+    [NewsTests]::Run($folder.FullName)
+    'PASS Ham Village Stories'
+} finally {
+    Remove-Item -LiteralPath $folder -Recurse
+}
