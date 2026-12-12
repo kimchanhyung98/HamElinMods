@@ -18,11 +18,16 @@ namespace HamLegacy {
 
         internal static string Label(string text) {
             var clean = new StringBuilder();
-            foreach (char c in text ?? "") {
-                if (clean.Length >= 48) break;
-                if (!char.IsControl(c) && !char.IsSurrogate(c) && c != '<' && c != '>') clean.Append(c);
+            text = text ?? "";
+            for (int i = 0; i < text.Length && clean.Length < 48; i++) {
+                char c = text[i];
+                if (char.IsSurrogatePair(text, i)) {
+                    if (clean.Length == 47) break;
+                    clean.Append(c).Append(text[++i]);
+                } else if (!char.IsControl(c) && !char.IsSurrogate(c) && c != '<' && c != '>') clean.Append(c);
             }
-            return clean.ToString().Trim();
+            string label = clean.ToString().Trim();
+            return label.Length == 0 ? "—" : label;
         }
 
         internal bool Valid() {

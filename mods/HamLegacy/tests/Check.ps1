@@ -16,6 +16,9 @@ public static class LegacyCheck {
         throw new Exception("Unexpected import");
     }
     public static void Run(string path) {
+        Check(HamLegacy.Life.Label("🌙") == "🌙", "preserve a surrogate pair");
+        Check(HamLegacy.Life.Label(new string('x',47)+"🌙").Length==47, "truncate without splitting a pair");
+        Check(HamLegacy.Life.Label("<>") == "—", "empty label fallback");
         var book = HamLegacy.Archive.Read(path);
         var origin = book.Observe("private-slot", new Dictionary<int,int> { [8]=70, [4]=1 });
         origin.Memento = "oak";
