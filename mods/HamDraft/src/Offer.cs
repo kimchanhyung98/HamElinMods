@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace HamDraft {
@@ -18,9 +19,14 @@ namespace HamDraft {
                 EClass.pc.elements.dict.Values.Any(e => e.id == id && e.ValueWithoutLink != 0);
         }
 
-        // Offer only named, ranked feats. Skip rows supplied by another mod's sheet.
+        // Elin filters out class, hidden and innate feats and checks prerequisites.
+        // Query again at confirmation in case the character or the catalog has changed.
+        static IEnumerable<int> Pool() {
+            return EClass.pc.ListAvailabeFeats().Where(e => e != null && Eligible(e.source)).Select(e => e.id);
+        }
+
         static bool Eligible(SourceElement.Row row) {
-            if (row == null || row.id <= 0 || row.category != "feat" || row.max < 2 ||
+            if (row == null || row.id <= 0 || row.category != "feat" ||
                 !ReferenceEquals(row, Find(row.id)) || string.IsNullOrWhiteSpace(row.GetName()) || Known(row.id)) return false;
             var manager = ModManager.Instance;
             if (manager != null)
@@ -31,7 +37,7 @@ namespace HamDraft {
 
         internal static bool Deal() {
             if (Chosen != 0 || Pending) return false;
-            var pool = EClass.sources.elements.rows.Where(Eligible).Select(row => row.id).Distinct().ToList();
+            var pool = Pool().Distinct().ToList();
             if (pool.Count < Size) return false;
             var random = new System.Random();
             for (int i = 0; i < Size; i++) {
@@ -43,7 +49,8 @@ namespace HamDraft {
         }
 
         internal static bool Claim(int index, SourceElement.Row row) {
-            if (index < 0 || index >= Size || !Pending || !Eligible(row) || Slot(index) != row.id) return false;
+            if (index < 0 || index >= Size || !Pending || row == null || Slot(index) != row.id ||
+                !ReferenceEquals(row, Find(row.id)) || !Pool().Contains(row.id)) return false;
             // A game callback can fail after the feat has already been applied.
             try { EClass.pc.SetFeat(row.id, 1); }
             finally {
