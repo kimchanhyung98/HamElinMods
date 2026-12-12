@@ -374,14 +374,16 @@ namespace HamAbilityWindow {
         }
 
         static string CostText(Entry entry) {
-            if (entry.Cost.cost <= 0 || entry.Cost.type == Act.CostType.None) return "";
-            return (entry.Cost.type == Act.CostType.MP ? "MP " : "SP ") + entry.Cost.cost;
+            if (!entry.CostKnown) return "?";
+            if (entry.Cost <= 0 || entry.CostType == Act.CostType.None) return "";
+            return (entry.CostType == Act.CostType.MP ? "MP " : "SP ") + entry.Cost;
         }
 
         // Mana in blue and stamina in amber, as on the game's bars; red when the character is short.
         static Color CostColor(Entry entry, bool onDark) {
+            if (!entry.CostKnown) return onDark ? Color.white : Ui.Dim;
             if (entry.Short) return onDark ? Ui.Empty : Ui.Bad;
-            if (entry.Cost.type == Act.CostType.MP) return onDark ? Ui.Mana : Ui.ManaInk;
+            if (entry.CostType == Act.CostType.MP) return onDark ? Ui.Mana : Ui.ManaInk;
             return onDark ? Ui.Stamina : Ui.StaminaInk;
         }
 

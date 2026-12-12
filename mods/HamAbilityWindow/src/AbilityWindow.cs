@@ -237,7 +237,7 @@ namespace HamAbilityWindow {
             int result;
             switch (key) {
                 case "lv": result = a.Element.Value.CompareTo(b.Element.Value); break;
-                case "cost": result = a.Cost.cost.CompareTo(b.Cost.cost); break;
+                case "cost": result = a.Cost.CompareTo(b.Cost); break;
                 case "stock": result = (a.IsSpell ? a.Stock : int.MaxValue).CompareTo(b.IsSpell ? b.Stock : int.MaxValue); break;
                 case "source": result = string.Compare(a.Origin.Vanilla ? "" : a.Origin.Title, b.Origin.Vanilla ? "" : b.Origin.Title, StringComparison.OrdinalIgnoreCase); break;
                 default: result = string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase); break;
