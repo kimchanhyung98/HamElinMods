@@ -31,5 +31,9 @@ In an isolated player, enter a town and open the notebook before visiting a shop
 Open a trade, buy the last item of one stack and close the trade.
 Visit a second merchant and travel to another zone.
 Search for an item sold at one of the two stores and compare the currencies, remaining quantities and visit times.
-Check an empty shop, long names, scrolling, text composition and closing with Esc.
+Check an empty shop, long names, scrolling and closing with Esc.
+Select an existing query and replace it with Korean, Japanese or Chinese text.
+Repeat in the middle of a query and check the caret and the suffix.
+Switch away with Alt+Tab and return while the field is focused.
+Verify that composition resumes and that leaving or closing the field releases input.
 Change slots and verify that the notebook does not carry over.

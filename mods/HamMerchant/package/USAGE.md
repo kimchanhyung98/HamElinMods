@@ -10,6 +10,7 @@ Walking through town or talking to a merchant without opening the trade window d
 2. Select a shop on the left to see the last visit time, goods, quantities and unit prices.
 3. Type part of an item name to show shops that sold it and the matching goods.
    A town, merchant or shop title also finds that shop and shows its full list.
+   You can replace selected text using Korean, Japanese or Chinese input and keep typing after switching back to the game.
 4. Close the notebook with **×**, Esc or a right-click.
 
 Most recent visits come first.

@@ -5,13 +5,24 @@ using UnityEngine.UI;
 
 // Model the composition offset used by uGUI. The notebook's overrides run unchanged.
 namespace UnityEngine {
-    static class Input { internal static string compositionString = ""; }
+    enum IMECompositionMode { Off, On }
+    static class Input {
+        internal static string compositionString = "";
+        internal static IMECompositionMode imeCompositionMode;
+    }
     static class Mathf {
         internal static int Clamp(int value, int min, int max) => Math.Clamp(value, min, max);
         internal static int Min(int a, int b) => Math.Min(a, b);
         internal static int Max(int a, int b) => Math.Max(a, b);
     }
-    namespace EventSystems { class BaseEventData { } }
+    namespace EventSystems {
+        class BaseEventData { }
+        class EventSystem {
+            internal static EventSystem current = new EventSystem();
+            internal object currentSelectedGameObject;
+            public static implicit operator bool(EventSystem system) => system != null;
+        }
+    }
     namespace UI {
         class InputField {
             protected string m_Text = "";
@@ -29,6 +40,9 @@ namespace UnityEngine {
 
             protected void UpdateLabel() { }
             public virtual void OnUpdateSelected(EventSystems.BaseEventData data) { }
+            internal object gameObject = new object();
+            protected virtual void OnDisable() { isFocused = false; }
+            internal void Disable() => OnDisable();
             protected virtual void LateUpdate() { }
             internal void Frame() => LateUpdate();
             internal void Commit(char c) => Append(c);
@@ -46,6 +60,17 @@ namespace UnityEngine {
             }
         }
     }
+}
+
+static class EInput {
+    internal static bool isInputFieldActive;
+    internal static int enables, disables;
+    internal static void ToggleIME(bool on) {
+        if (on) enables++;
+        else disables++;
+        Input.imeCompositionMode = on ? IMECompositionMode.On : IMECompositionMode.Off;
+    }
+    internal static void DisableIME() => ToggleIME(false);
 }
 
 public static class SearchChecks {
@@ -97,6 +122,38 @@ public static class SearchChecks {
         search.isFocused = true;
         search.Frame();
         Check(search.Text == "ac" && query == "ac", "selection prepared before rendering");
+        Input.compositionString = "";
+        var system = UnityEngine.EventSystems.EventSystem.current;
+        system.currentSelectedGameObject = search.gameObject;
+        int enables = EInput.enables, disables = EInput.disables;
+        search.OnApplicationFocus(false);
+        Input.imeCompositionMode = IMECompositionMode.Off;
+        search.Frame();
+        Check(EInput.enables == enables, "no background activation");
+        search.OnApplicationFocus(true);
+        search.Frame();
+        Check(Input.imeCompositionMode == IMECompositionMode.On && EInput.enables == enables + 1 && EInput.disables == disables + 1, "restart after Alt+Tab");
+        search.Frame();
+        Check(EInput.enables == enables + 1, "no repeated restart");
+        Input.imeCompositionMode = IMECompositionMode.Off;
+        search.Frame();
+        Check(Input.imeCompositionMode == IMECompositionMode.On, "re-enable during retained focus");
+        search.isFocused = false;
+        search.Frame();
+        Check(Input.imeCompositionMode == IMECompositionMode.Off, "release on blur");
+        search.OnApplicationFocus(true);
+        search.Frame();
+        Check(Input.imeCompositionMode == IMECompositionMode.Off, "unfocused field ignores app focus");
+        search.isFocused = true;
+        search.Frame();
+        search.Disable();
+        Check(Input.imeCompositionMode == IMECompositionMode.Off, "release on window close");
+        search.isFocused = true;
+        search.Frame();
+        system.currentSelectedGameObject = new object();
+        EInput.isInputFieldActive = true;
+        search.Disable();
+        Check(Input.imeCompositionMode == IMECompositionMode.On, "preserve another field's ownership");
         return count;
     }
 }
