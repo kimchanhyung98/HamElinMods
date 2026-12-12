@@ -242,7 +242,7 @@ namespace HamSmartTraining {
                         + "/" + (Trainers.Home(k)?.Name ?? "-") + (Trainers.OnMap(k) != null ? "/here:" + Trainers.OnMap(k).Name : "")));
                 case "train-expect": {
                     string state = State();
-                    return state.Contains(p[1]) ? state : "ERROR expected " + p[1] + " in: " + state;
+                    return !state.StartsWith("ERROR") && state.Contains(p[1]) ? state : "ERROR expected " + p[1] + " in: " + state;
                 }
                 case "train-contract": {
                     // train-contract|<kind>|on or off: sets the contract without the conversation.
@@ -257,6 +257,12 @@ namespace HamSmartTraining {
                     Refresh(true);
                     return "require-contract=" + Trainers.RequireContract;
                 }
+                case "train-plan": {
+                    if (!Layer || sidebar == null) return "ERROR no sidebar";
+                    sidebar.Switch();
+                    return State();
+                }
+                case "train-mark":
                 case "train-click": {
                     // train-click|<skill alias or id>: the same handler as a click on the row.
                     if (!Layer) return "ERROR window closed";
@@ -264,6 +270,14 @@ namespace HamSmartTraining {
                     if (element == null) return "ERROR no row " + p[1];
                     var pc = EClass.pc;
                     int plat = pc.GetCurrency("plat");
+                    if (p[0] == "train-mark") {
+                        int orens = pc.GetCurrency("money");
+                        bool wasMarked = TrainingPlan.Marked(Kind, element.id);
+                        Click(element, true);
+                        if (TrainingPlan.Marked(Kind, element.id) == wasMarked) return "ERROR mark unchanged";
+                        if (pc.GetCurrency("plat") != plat || pc.GetCurrency("money") != orens) return "ERROR marking charged currency";
+                        return State();
+                    }
                     string before = Describe(element);
                     Click(element);
                     int paid = plat - pc.GetCurrency("plat");
@@ -370,7 +384,13 @@ namespace HamSmartTraining {
             if (!Layer) return "closed";
             var kind = Kind;
             var state = Trainers.State(kind);
+            if (plan.PlatinumLeft != EClass.pc.GetCurrency("plat") - plan.Tuition - plan.ContractPlat
+                || plan.OrensLeft != EClass.pc.GetCurrency("money") - plan.ContractOrens
+                || plan.Lessons.Any(l => l.Price != (StateOf(l.Kind) == TrainState.GuildOnly ? 0 : Trainers.Cost(l.Skill, l.Kind))))
+                return "ERROR stale training plan";
             return "kind=" + kind.Id + " state=" + state + " rows=" + Layer.list.items.Count + " button=" + (goButton ? "go" : "none")
+                + " marked=" + plan.Lessons.Count + " contracts=" + plan.Contracts + " tuition=" + plan.Tuition
+                + " left=" + plan.PlatinumLeft + "/" + plan.OrensLeft
                 + " note=" + Note(kind, state, Trainers.Home(kind)).Replace("\n", " / ");
         }
 
