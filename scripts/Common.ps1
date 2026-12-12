@@ -139,7 +139,7 @@ function Get-NextVersion([string]$Mod = 'HamElinKit') {
 # reach players as the change note of a release that something else caused.
 function Get-ModInputs([string]$Mod) {
     @("mods/$Mod/", 'scripts/Build.ps1') + @((Get-ModConfig $Mod).Shared | ForEach-Object { "shared/$_/" }) +
-        @('steamworks/', 'AGENTS.md', 'CLAUDE.md', 'touchpoints.json', 'CHANGELOG.md' | ForEach-Object { ":(exclude)mods/$Mod/$_" })
+        @('steamworks/', 'scenarios/', 'AGENTS.md', 'CLAUDE.md', 'touchpoints.json', 'CHANGELOG.md' | ForEach-Object { ":(exclude)mods/$Mod/$_" })
 }
 
 # The release plan and the change notes are read from git. Without a repository every git call returns
@@ -152,7 +152,7 @@ function Assert-RepoGit {
 # since their last release tag. 'all' selects every mod. Anything else is a comma-separated list of names.
 function Get-ReleasePlan([string]$Selection = 'changed') {
     Assert-RepoGit
-    $names =if ($Selection -in 'changed', 'all') { @(Get-ModNames) } else { @($Selection -split '[,\s]+' | Where-Object { $_ }) }
+    $names = if ($Selection -in 'changed', 'all') { @(Get-ModNames) } else { @($Selection -split '[,\s]+' | Where-Object { $_ } | Select-Object -Unique) }
     foreach ($name in $names) {
         $config = Get-ModConfig $name
         $last = Get-LastRelease $name
