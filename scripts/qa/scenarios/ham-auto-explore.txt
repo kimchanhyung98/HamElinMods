@@ -217,7 +217,13 @@ call|HamAutoExploreWork.Automation|Run|dump-chest|-2|2|hold
 call|HamAutoExploreWork.Automation|Run|explore
 wait|30
 call|HamAutoExploreWork.Automation|Run|expect|idle last=짐이 너무 무겁다
-call|HamAutoExploreWork.Automation|Run|expect-have|log|1
+call|HamAutoExploreWork.Automation|Run|expect-held-burden
+# With the weight stop off, exploring finishes the scan without putting the held stack away.
+call|HamAutoExploreWork.Automation|Run|config|Safety.StopWhenOverweight|false
+call|HamAutoExploreWork.Automation|Run|explore
+until|HamAutoExploreWork.Automation|Run|state|idle last=더 탐험할 곳이 없다|300
+call|HamAutoExploreWork.Automation|Run|expect-held-burden
+call|HamAutoExploreWork.Automation|Run|config|Safety.StopWhenOverweight|true
 # With the hand empty, the same chest takes the burden and exploring goes on.
 call|HamAutoExploreWork.Automation|Run|hold|none
 call|HamAutoExploreWork.Automation|Run|site|4|3
