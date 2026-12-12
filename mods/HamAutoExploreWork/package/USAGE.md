@@ -145,7 +145,7 @@ Esc that stops a job does not open the game's menu.
   The character reports how many crops are ready, how many need water and how many are likely to ripen tomorrow at the current growth rate.
   The count covers seen crops within repeat range on the same connected field or paddy, even when repeats can cross fields.
   Corners do not connect fields.
-  If you disable status messages on the **General** page, the report goes to the message log.
+  If you turn off **Status line** on the **General** page, the report goes to the message log.
 - **Examine a crop.** The game's examine key on a plant you sowed shows the seed it grew from.
 - **Fruit trees bear again.** A fruit tree on a field stays bare once it is picked. With this mod, fertilizer sets it one stage back so it grows fruit again. This changes a rule of the game and can be switched off.
 
