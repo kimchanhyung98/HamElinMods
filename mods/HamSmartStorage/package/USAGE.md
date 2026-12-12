@@ -45,7 +45,9 @@ When you open Smart Storage, save the game or leave a player base or tent, a rea
   An alert uses the container types selected when you set it.
   If you change those types, select the minimum again to apply it to the new selection.
 - Departure counts and alerts are stored with the snapshots for each save.
-  Deleting a snapshot also clears its departure count.
+  Local and cloud slots keep separate departure counts and alerts even when they share an ID.
+  Deleting a snapshot also clears its departure count for the current slot.
+  Returning with snapshots or reports off discards that trip's counts.
 
 ## Removing the mod
 

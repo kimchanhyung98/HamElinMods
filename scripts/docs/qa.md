@@ -310,7 +310,7 @@ Ham Smart Storage steps, each written as `call|HamSmartStorage.Automation|Run|<s
 | Step | Effect |
 |---|---|
 | `ability`, `icon` | Check that the Smart Storage ability is registered and known, or that it uses its custom blue chest icon. |
-| `test-return-report`, `options\|<step>` | Check return totals, depletion, local minimums and missing containers, or drive the settings window on `ham.smartstorage/returns`. |
+| `test-return-report`, `options\|<step>` | Check return totals, depletion, local minimums, missing containers and separation of local and cloud slots, or drive the settings window on `ham.smartstorage/returns`. |
 | `open`, `use`, `close`, `state` | Open the window directly or through the ability, close it, or log live state, scope, counts, size, active filters and drag state. |
 | `select\|key`, `select-box\|idx`, `select-snap\|idx`, `star\|idx`, `clear-favorites` | Pick a sidebar node (`all`, `box:<uid>`, `cat:<id>`), pick a container or snapshot by index, toggle a container's favorite star, or clear favorites. |
 | `search\|text`, `popover\|status·effect·sort·close`, `status\|kind`, `toggle-cat\|idx`, `toggle-effect\|idx`, `sort\|kind\|asc·desc`, `clear-filters` | Filter and sort the grid or open/close toolbar popovers. |

@@ -4,6 +4,11 @@ using System.Linq;
 using HamShared;
 
 namespace HamSmartStorage {
+    internal sealed class ReturnData {
+        public List<StockRule> Rules { get; } = new List<StockRule>();
+        public Dictionary<int, StockCount> Departures { get; } = new Dictionary<int, StockCount>();
+    }
+
     internal sealed class StockRule {
         public int ZoneUid;
         public string ZoneName;
@@ -21,7 +26,7 @@ namespace HamSmartStorage {
     // Only observations made on departure and arrival use this stricter scope. The ordinary
     // read-only snapshot can include containers the character cannot currently reach.
     internal sealed class StockCount {
-        public bool Complete;
+        public bool Complete, IsTent;
         public int Kinds;
         public Dictionary<int, int> Containers = new Dictionary<int, int>();
         public Dictionary<string, StockTotal> Items = new Dictionary<string, StockTotal>();
@@ -40,7 +45,7 @@ namespace HamSmartStorage {
         }
 
         internal static StockCount Observe(List<StorageBox> boxes) {
-            var count = new StockCount { Kinds = IncludedKinds() };
+            var count = new StockCount { Kinds = IncludedKinds(), IsTent = EClass._zone is Zone_Tent };
             foreach (var box in boxes) {
                 if (box.GlobalBacking || !StorageData.KindEnabled(box.Kind)) continue;
                 if (!box.Ready || count.Containers.ContainsKey(box.Owner.uid)) return count;
@@ -68,6 +73,8 @@ namespace HamSmartStorage {
 
     internal static class ReturnReport {
         static Zone visited;
+        static string visitedId;
+        static bool visitedCloud;
         static readonly List<string> details = new List<string>();
 
         internal static bool Enabled => Plugin.Instance.SaveSnapshots.Value && Plugin.Instance.ReportReturns.Value
@@ -75,26 +82,34 @@ namespace HamSmartStorage {
 
         internal static void Reset() {
             visited = null;
+            visitedId = null;
             details.Clear();
         }
 
-        internal static bool HasEntered(Zone zone) => ReferenceEquals(zone, visited);
-
         internal static void Tick() {
             var zone = EClass._zone;
-            if (zone == null || HasEntered(zone) || EClass.pc == null || EClass._map == null
+            if (zone == null || EClass.pc == null || EClass._map == null || EClass.game == null
                 || EClass.player == null || EClass.player.simulatingZone || !ReferenceEquals(EClass.pc.currentZone, zone)) return;
-            bool arriving = visited != null;
+            bool sameSave = visitedId == Game.id && visitedCloud == EClass.game.isCloud;
+            if (sameSave && ReferenceEquals(zone, visited)) return;
+            bool arriving = sameSave && visited != null;
             visited = zone;
+            visitedId = Game.id;
+            visitedCloud = EClass.game.isCloud;
             details.Clear();
-            // Loading a save in a base is not a return trip.
-            if (!arriving || !Enabled || !StorageData.IsLiveZone()) return;
+            if (!StorageData.IsLiveZone()) return;
+            var prior = Snapshots.TakeDeparture(zone.uid);
+            if (prior == null) return;
             var store = Snapshots.Load();
-            if (!store.Zones.TryGetValue(zone.uid.ToString(), out var prior) || prior?.Departure == null
-                || prior.ZoneUid != zone.uid || prior.IsTent != (zone is Zone_Tent)) return;
+            // Consume the departure even when the player loaded at home or disabled snapshots
+            // while away. A later visit must not compare against this trip.
+            if (!arriving || !Enabled || prior.IsTent != (zone is Zone_Tent)) {
+                Snapshots.Save(store, true);
+                return;
+            }
             var boxes = StorageData.ScanBoxes(false);
             var current = StockCount.Observe(boxes);
-            details.AddRange(Compare(prior.Departure, current, store.StockRules, zone.uid));
+            details.AddRange(Compare(prior, current, store.Current.Rules, zone.uid));
             Snapshots.CaptureCurrentZone(boxes);
             if (details.Count == 0) return;
             string summary = string.Join(", ", details.Take(3).ToArray());
@@ -138,10 +153,11 @@ namespace HamSmartStorage {
             var rows = new List<Dictionary<string, object>>();
             if (EClass.game == null || EClass.game.isLoading || EClass.pc == null) return rows;
             var store = Snapshots.Load();
-            foreach (var rule in store.StockRules) {
+            var data = store.Current;
+            foreach (var rule in data.Rules) {
                 rows.Add(HamOptionsPage.Row(rule.ZoneName + " / " + rule.Name + " (" + rule.Minimum + ")", StorageText.T("알림 해제"), () => {
-                    if (!ReferenceEquals(store, Snapshots.Load())) return;
-                    store.StockRules.Remove(rule);
+                    if (EClass.game == null || !ReferenceEquals(data, Snapshots.Load().Current)) return;
+                    data.Rules.Remove(rule);
                     Snapshots.Save(store, true);
                 }));
             }
@@ -152,17 +168,18 @@ namespace HamSmartStorage {
             if (!Enabled || entry.Box == null || !entry.Box.Ready || entry.Box.GlobalBacking) return;
             var zone = EClass._zone;
             var store = Snapshots.Load();
+            var data = store.Current;
             var key = StockCount.Key(entry.CardId, entry.MatId, entry.RefVal);
-            var active = store.StockRules.Find(r => r.ZoneUid == zone.uid && r.Key == key);
+            var active = data.Rules.Find(r => r.ZoneUid == zone.uid && r.Key == key);
             int kinds = StockCount.IncludedKinds();
             var child = HamMenu.Child(menu, StorageText.T("재고 부족 알림"));
             foreach (int amount in new[] { 1, 5, 10, 20, 50, 100, 0 }) {
                 if (amount == 0 && active == null) continue;
                 string label = amount == 0 ? StorageText.T("알림 해제") : StorageText.T("{0}개", amount);
                 child.AddButton((active?.Minimum == amount && active.Kinds == kinds ? "★ " : "") + label, () => {
-                    if (!ReferenceEquals(zone, EClass._zone) || !ReferenceEquals(store, Snapshots.Load())) return;
-                    store.StockRules.RemoveAll(r => r.ZoneUid == zone.uid && r.Key == key);
-                    if (amount > 0) store.StockRules.Add(new StockRule {
+                    if (!ReferenceEquals(zone, EClass._zone) || EClass.game == null || !ReferenceEquals(data, Snapshots.Load().Current)) return;
+                    data.Rules.RemoveAll(r => r.ZoneUid == zone.uid && r.Key == key);
+                    if (amount > 0) data.Rules.Add(new StockRule {
                         ZoneUid = zone.uid, ZoneName = zone.Name ?? zone.id, Key = key,
                         Name = entry.NameSingle, Minimum = amount, Kinds = kinds
                     });
