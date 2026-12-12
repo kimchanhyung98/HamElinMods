@@ -136,12 +136,14 @@ namespace HamExodus {
                 var menu = HamMenu.Child(HamMenu.In(__result), "Ham Exodus");
                 var current = run;
                 var owner = game;
+                var record = path;
+                var stage = run?.State;
                 void Button(string title, Action action) {
                     menu.AddButton(title, () => {
                         HamMenu.CloseAll(menu);
                         EClass.core.actionsNextFrame.Add(() => HamLog.Guard("evacuation action", () => {
                             Check(true);
-                            if (InGame && ReferenceEquals(owner, game) && current == run) {
+                            if (InGame && ReferenceEquals(owner, game) && record == path && current == run && stage == run?.State) {
                                 if (unavailable) Dialog.Ok(FileError);
                                 else action();
                             }
@@ -149,10 +151,9 @@ namespace HamExodus {
                     });
                 }
                 void Confirm(string text, Action action) {
-                    var stage = run?.State;
                     Dialog.YesNo(text, () => HamLog.Guard("evacuation confirmation", () => {
                         Check(true);
-                        if (InGame && ReferenceEquals(owner, game) && current == run && stage == run?.State && !unavailable) action();
+                        if (InGame && ReferenceEquals(owner, game) && record == path && current == run && stage == run?.State && !unavailable) action();
                     }));
                 }
                 if (unavailable || run != null) Button(HamText.T("도전 현황"), () => Dialog.Ok(Status()));
