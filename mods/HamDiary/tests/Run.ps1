@@ -8,8 +8,8 @@ public static class DiaryTests {
     }
 
     public static void Run(string root) {
-        var first = HamDiary.RecordFile.PathFor(root, "a/b");
-        var other = HamDiary.RecordFile.PathFor(root, "a:b");
+        var first = HamDiary.RecordFile.PathFor(root, "a/b", false);
+        var other = HamDiary.RecordFile.PathFor(root, "a:b", false);
         var book = HamDiary.RecordFile.Read(first);
         var a = new HamDiary.Reading { Turn = 8, Date = "1/1/2", Zone = 1, Place = "Town", Level = 2 };
         a.Skills[3] = 4;
@@ -29,6 +29,7 @@ public static class DiaryTests {
         HamDiary.RecordFile.Write(first, book);
         Check(HamDiary.RecordFile.Read(first).Entries.Count == 8, "persist");
         Check(HamDiary.RecordFile.Read(other).Entries.Count == 0, "save isolation");
+        Check(HamDiary.RecordFile.Read(HamDiary.RecordFile.PathFor(root, "a/b", true)).Entries.Count == 0, "cloud isolation");
         for (int i = 0; i < 510; i++) book.Observe(new HamDiary.Reading { Turn = 10 + i, Zone = i }, null, null);
         Check(book.Entries.Count == 500 && book.Entries[499].Turn == 519, "keep newest");
     }

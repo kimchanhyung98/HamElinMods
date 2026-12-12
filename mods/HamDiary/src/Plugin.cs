@@ -15,7 +15,7 @@ namespace HamDiary {
         static string saveId, path;
         static Diary book;
         static int offset;
-        static bool failed;
+        static bool failed, cloud;
         float nextCheck;
 
         void Awake() {
@@ -46,7 +46,7 @@ namespace HamDiary {
         }
 
         static bool Ready() {
-            return EClass.core && EClass.core.IsGameStarted && EClass.game != null && !EClass.game.isLoading
+            return EClass.core && EClass.core.IsGameStarted && EClass.game != null && !EClass.game.isLoading && !EClass.game.isKilling
                 && EClass.player != null && !EClass.player.simulatingZone && EClass.player.stats != null
                 && EClass.pc != null && EClass._zone != null && EClass.pc.currentZone == EClass._zone
                 && EClass.world != null && EClass.world.date != null && !string.IsNullOrEmpty(Game.id);
@@ -57,9 +57,10 @@ namespace HamDiary {
                 if (EClass.game == null || EClass.game.isLoading) game = null;
                 return;
             }
-            if (!ReferenceEquals(game, EClass.game) || saveId != Game.id) {
+            if (!ReferenceEquals(game, EClass.game) || saveId != Game.id || cloud != EClass.game.isCloud) {
                 game = EClass.game;
                 saveId = Game.id;
+                cloud = EClass.game.isCloud;
                 offset = 0;
                 failed = false;
                 book = null;
@@ -67,7 +68,7 @@ namespace HamDiary {
             if (failed) return;
             try {
                 if (book == null) {
-                    path = RecordFile.PathFor(Path.Combine(CorePath.RootData, "HamDiary"), saveId);
+                    path = RecordFile.PathFor(Path.Combine(CorePath.RootData, "HamDiary"), saveId, cloud);
                     book = RecordFile.Read(path);
                 }
                 var date = EClass.world.date;

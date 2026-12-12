@@ -6,10 +6,10 @@ using Newtonsoft.Json;
 
 namespace HamDiary {
     internal static class RecordFile {
-        internal static string PathFor(string directory, string saveId) {
+        internal static string PathFor(string directory, string saveId, bool cloud) {
             using (var hash = SHA256.Create()) {
                 string key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(saveId))).Replace("-", "");
-                return Path.Combine(directory, key + ".json");
+                return Path.Combine(directory, (cloud ? "cloud-" : "local-") + key + ".json");
             }
         }
 

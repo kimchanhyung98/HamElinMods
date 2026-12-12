@@ -16,6 +16,7 @@ It starts recording automatically.
 ## Storage
 
 The diary keeps the latest 500 events per save ID under `HamDiary` in Elin's local data directory.
+Local and cloud slots with the same ID have separate diaries on this device.
 Loading a save starts a new observation without removing earlier entries, even when you return to an older point.
 Removing the mod leaves your game save untouched.
 If the diary cannot read or write its file, it stops recording for that session and reports the error in the BepInEx log.
