@@ -6,10 +6,13 @@ Add-Type -CompilerOptions '/nowarn:1701' -ReferencedAssemblies $refs -Path @(
     "$PSScriptRoot/../src/Notebook.cs"
     "$PSScriptRoot/../src/Trade.cs"
     "$PSScriptRoot/NotebookChecks.cs"
+    "$PSScriptRoot/../src/NotebookSearch.cs"
+    "$PSScriptRoot/SearchChecks.cs"
 )
 $dir = Join-Path ([IO.Path]::GetTempPath()) ("HamMerchant-" + [guid]::NewGuid().ToString('N'))
 try {
     Write-Output "$([NotebookChecks]::Run($dir)) merchant checks passed."
+    Write-Output "$([SearchChecks]::Run()) notebook search checks passed."
 } finally {
     if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
 }

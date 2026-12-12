@@ -79,7 +79,7 @@ namespace HamMerchant {
             text.rectTransform.Stretch(8, 2, 8, 2);
             var hint = Ui.Label(box.transform, HamText.T("마을, 상인, 상품 검색"), 14, Ui.Dim);
             hint.rectTransform.Stretch(8, 2, 8, 2);
-            var field = box.gameObject.AddComponent<InputField>();
+            var field = box.gameObject.AddComponent<NotebookSearch>();
             field.textComponent = text;
             field.placeholder = hint;
             field.targetGraphic = box;
