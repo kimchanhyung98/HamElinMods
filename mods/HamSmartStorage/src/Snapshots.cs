@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 
 namespace HamSmartStorage {
     internal sealed class SnapshotStore {
+        public List<StockRule> StockRules = new List<StockRule>();
         public Dictionary<string, ZoneSnapshot> Zones = new Dictionary<string, ZoneSnapshot>(StringComparer.Ordinal);
     }
 
@@ -16,6 +17,7 @@ namespace HamSmartStorage {
         public string ZoneName;
         public bool IsTent;
         public string CapturedDate;
+        public StockCount Departure;
         public List<SnapBox> Boxes = new List<SnapBox>();
     }
 
@@ -71,7 +73,7 @@ namespace HamSmartStorage {
             return Path.Combine(Plugin.DataDir, "snapshots-" + SafeFileName(Game.id) + ".json");
         }
 
-        static SnapshotStore Load() {
+        internal static SnapshotStore Load() {
             string id = Game.id ?? "";
             if (cache != null && loadedGameId == id) return cache;
             loadedGameId = id;
@@ -98,10 +100,11 @@ namespace HamSmartStorage {
             File.Move(tmp, path);
         }
 
-        static void Save(SnapshotStore store, bool sync) {
+        internal static void Save(SnapshotStore store, bool sync) {
             string dir = Plugin.DataDir;
             string path = StorePath();
             var copy = new SnapshotStore {
+                StockRules = new List<StockRule>(store.StockRules),
                 Zones = new Dictionary<string, ZoneSnapshot>(store.Zones, StringComparer.Ordinal)
             };
             int version = Interlocked.Increment(ref saveVersion);
@@ -143,7 +146,11 @@ namespace HamSmartStorage {
             CaptureCurrentZone(null, true);
         }
 
-        internal static void CaptureCurrentZone(List<StorageBox> preScanned, bool sync = false) {
+        internal static void CaptureDeparture() {
+            CaptureCurrentZone(null, ReturnReport.Enabled, true);
+        }
+
+        internal static void CaptureCurrentZone(List<StorageBox> preScanned, bool sync = false, bool leaving = false) {
             var p = Plugin.Instance;
             if (!p || !p.SaveSnapshots.Value) return;
             if (!EClass.core || !EClass.core.IsGameStarted || EClass.game == null || EClass.game.isLoading) return;
@@ -151,7 +158,8 @@ namespace HamSmartStorage {
             var zone = EClass._zone;
             if (zone == null) return;
 
-            var boxes = preScanned ?? StorageData.ScanBoxes(false, false);
+            bool observe = leaving && ReturnReport.Enabled && EClass.pc != null;
+            var boxes = preScanned ?? StorageData.ScanBoxes(false, observe);
             var date = EClass.world != null && EClass.world.date != null
                 ? EClass.world.date.year + "/" + EClass.world.date.month + "/" + EClass.world.date.day
                 : "";
@@ -202,6 +210,10 @@ namespace HamSmartStorage {
                 snap.Boxes.Add(sb);
             }
             var store = Load();
+            // Saves and window refreshes may run before the first frame back in the zone.
+            if (observe) snap.Departure = StockCount.Observe(boxes);
+            else if (!leaving && !ReturnReport.HasEntered(zone) && store.Zones.TryGetValue(zone.uid.ToString(), out var previous))
+                snap.Departure = previous?.Departure;
             store.Zones[zone.uid.ToString()] = snap;
             Save(store, sync);
         }
