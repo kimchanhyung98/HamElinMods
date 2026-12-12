@@ -1,12 +1,34 @@
 $ErrorActionPreference = 'Stop'
 $source = Get-Content "$PSScriptRoot/../src/Trial.cs" -Raw
 Add-Type -TypeDefinition ($source + @'
+class TraitAbility { }
+class Thing {
+    public object trait;
+    public bool isDestroyed, isEquipped;
+    public int invY;
+}
 namespace HamIronman {
     public static class Checks {
         static void Expect(bool ok, string test) {
             if (!ok) throw new Exception(test);
         }
+        static void CheckHotbar() {
+            var trial = new Trial(0);
+            var bag = new List<Thing> {
+                null, new Thing { isDestroyed = true }, new Thing { isEquipped = true },
+                new Thing { trait = new TraitAbility(), invY = 1 }
+            };
+            for (int i = 0; i < 12; i++) bag.Add(new Thing());
+            Expect(bag.FindAll(Trial.CountsAsStack).Count == 12, "ability on the hotbar");
+            bag.Add(new Thing { trait = new TraitAbility(), invY = 0 });
+            trial.Observe(1, 1, bag.FindAll(Trial.CountsAsStack).Count, false, false, false);
+            Expect(trial.Result == Outcome.Active && trial.Slots == 12, "ability in the bag");
+            bag.Add(new Thing { invY = 1 });
+            trial.Observe(2, 1, bag.FindAll(Trial.CountsAsStack).Count, false, false, false);
+            Expect(trial.Result == Outcome.TooMany && trial.Slots == 13, "physical item on the hotbar");
+        }
         public static void Run() {
+            CheckHotbar();
             var trial = new Trial(900);
             trial.Observe(900, null, 12, false, false, false);
             trial.Observe(901, 1, 12, false, false, false);

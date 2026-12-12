@@ -15,6 +15,9 @@ namespace HamIronman {
 
         internal Trial(int turn) { start = turn; }
 
+        internal static bool CountsAsStack(Thing item) =>
+            item != null && !item.isDestroyed && !item.isEquipped && !(item.trait is TraitAbility);
+
         internal void Observe(int turn, int? area, int slots, bool home, bool crafting, bool dead) {
             if (Result != Outcome.Active) return;
             Turns = Math.Max(0, turn - start);

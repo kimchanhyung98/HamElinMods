@@ -28,7 +28,7 @@ namespace HamIronman {
         static int CountSlots() {
             int used = 0;
             EClass.pc.things.Foreach(t => {
-                if (t != null && !t.isDestroyed && !t.isEquipped) used++;
+                if (Trial.CountsAsStack(t)) used++;
             }, true);
             return used;
         }
