@@ -17,6 +17,8 @@ Use **Older entries** and **Newer entries** to browse ten stories at a time.
 The newest 200 stories stay in `HamVillageStories` under Elin's local data directory.
 Local and cloud slots have separate records on this device, even with the same ID.
 Names keep their original language.
-Earlier reports remain when you go back to an older save.
+Going back to an older save keeps these reports and skips the same activities when you replay that day.
+An activity can appear again if its report has left the 200-story history.
+Reports from older versions remain readable, but those without resident and village IDs may repeat after a rollback.
 If recording fails, check the BepInEx log and reload after correcting the file problem.
 Removing the mod leaves your game save untouched.
