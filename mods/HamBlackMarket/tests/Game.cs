@@ -17,7 +17,7 @@ namespace HamShared {
     static class HamHooks {
         internal static void Patch(object harmony, Type target, string member, Type type, string postfix) { }
     }
-    static class HamLog { internal static void Guard(string key, Action a) => a(); }
+    static class HamLog { internal static void Warn(string text) { } internal static void Guard(string key, Action a) => a(); }
     static class HamMod { internal static void Ready() { } }
     static class HamMenu {
         internal const string SystemMenu = "ContextSystem";
@@ -70,10 +70,18 @@ class Chara {
         ModCurrency(-amount, id);
         return true;
     }
-    internal bool fail;
+    internal string failure;
     public void ModCurrency(int delta, string id="money") {
-        if (fail && delta > 0) { fail = false; throw new InvalidOperationException(); }
+        string mode = failure;
+        if (mode == "debit" && delta < 0) { failure = null; return; }
+        if (mode != null && delta > 0) {
+            failure = null;
+            if (mode == "before") throw new InvalidOperationException();
+            if (mode == "silent") return;
+            if (mode.StartsWith("partial")) delta--;
+        }
         cash[id] = GetCurrency(id) + delta;
+        if (delta > 0 && (mode == "after" || mode == "partial-throw")) throw new InvalidOperationException();
     }
 }
 static class EClass {

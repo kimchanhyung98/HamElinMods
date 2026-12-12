@@ -65,13 +65,26 @@ public static class Tests {
         Pick(0);
         Check(pc.GetCurrency() == 3000, "different save");
         EClass.player = previous;
+        date.day = 27;
+        pc.cash.Clear();
+        pc.ModCurrency(3000);
+        pc.ModCurrency(20, "plat");
+        int last = EClass.player.dialogFlags["ham.elin.blackmarket.sold"];
+        foreach (var mode in new[] { "debit", "before", "silent", "partial", "partial-throw" }) {
+            Open();
+            Check(Dialog.labels[0].EndsWith("plat ×3"), "retry after refund");
+            Pick(0);
+            pc.failure = mode;
+            Pick(0);
+            Check(pc.GetCurrency() == 3000 && pc.GetCurrency("plat") == 20, mode);
+            Check(EClass.player.dialogFlags["ham.elin.blackmarket.sold"] == last, "previous day preserved");
+        }
         Open();
         Pick(0);
-        pc.fail = true;
-        try { Pick(0); throw new Exception("expected credit failure"); }
-        catch (InvalidOperationException) { }
-        Check(pc.GetCurrency() == 3000, "failed credit refunded");
+        pc.failure = "after";
+        Pick(0);
+        Check(pc.GetCurrency("plat") == 23 && pc.GetCurrency() < 3000, "credit before exception");
         Open();
-        Check(Dialog.actions.Count == 3, "retry after refund");
+        Check(Dialog.title.Contains("내일"), "no double payment");
     }
 }

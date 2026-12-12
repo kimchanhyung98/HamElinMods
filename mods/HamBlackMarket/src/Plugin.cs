@@ -91,24 +91,36 @@ namespace HamBlackMarket {
             }
             var pc = EClass.pc;
             int before = pc.GetCurrency(lot.Product);
-            if (before > int.MaxValue - lot.Count || pc.GetCurrency(lot.Payment) < lot.Cost) {
+            int funds = pc.GetCurrency(lot.Payment);
+            if (before > int.MaxValue - lot.Count || funds < lot.Cost) {
                 Dialog.Ok(T("소지금을 확인하자."));
                 return;
             }
-            if (!pc.TryPay(lot.Cost, lot.Payment)) {
-                Dialog.Ok(T("소지금을 확인하자."));
-                return;
-            }
-            EClass.player.dialogFlags[Sold] = lot.Date;
+            var flags = EClass.player.dialogFlags;
+            bool hadPurchase = flags.TryGetValue(Sold, out int last);
+            flags[Sold] = lot.Date;
             try {
+                if (!pc.TryPay(lot.Cost, lot.Payment) || pc.GetCurrency(lot.Payment) != funds - lot.Cost)
+                    throw new InvalidOperationException("Payment failed");
                 pc.ModCurrency(lot.Count, lot.Product);
-            } catch {
-                // A failed delivery may have credited the wallet before throwing.
-                if (pc.GetCurrency(lot.Product) == before) {
-                    pc.ModCurrency(lot.Cost, lot.Payment);
-                    EClass.player.dialogFlags.Remove(Sold);
+                if (pc.GetCurrency(lot.Product) != before + lot.Count)
+                    throw new InvalidOperationException("Incomplete delivery");
+            } catch (Exception e) {
+                HamLog.Warn("Deal failed: " + e.Message);
+                // A game callback can fail before or after changing either balance.
+                int delivered = pc.GetCurrency(lot.Product) - before;
+                int paid = funds - pc.GetCurrency(lot.Payment);
+                if (delivered != lot.Count || paid != lot.Cost) {
+                    if (delivered > 0 && delivered <= lot.Count) pc.ModCurrency(-delivered, lot.Product);
+                    if (pc.GetCurrency(lot.Product) == before && paid > 0 && paid <= lot.Cost)
+                        pc.ModCurrency(paid, lot.Payment);
+                    if (pc.GetCurrency(lot.Product) == before && pc.GetCurrency(lot.Payment) == funds) {
+                        if (hadPurchase) flags[Sold] = last;
+                        else flags.Remove(Sold);
+                    } else HamLog.Warn("Could not restore both balances. Market closed for today.");
+                    Dialog.Ok(T("소지금을 확인하자."));
+                    return;
                 }
-                throw;
             }
             Msg.SayRaw(lot.Label);
         }
