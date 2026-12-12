@@ -4,6 +4,11 @@ Add-Type -TypeDefinition ($source + @'
 namespace HamReverseDungeon {
     public static class Play {
         static void Check(bool ok, string name) { if (!ok) throw new Exception(name); }
+        static string Code(string text) {
+            uint hash = 2166136261;
+            foreach (char c in text) hash = unchecked((hash ^ c) * 16777619);
+            return text + hash.ToString("X8");
+        }
         static void Finish(Dungeon d) {
             for (int i = 1; i <= 7; i++) Check(d.Move(i), "move right");
             for (int i = 15; i <= 63; i += 8) Check(d.Move(i), "move down");
@@ -28,6 +33,12 @@ namespace HamReverseDungeon {
                 Check(Dungeon.Read(new string(chars)) == null, "corrupt code " + i);
             }
             Check(Dungeon.Read(null) == null && Dungeon.Read("") == null && Dungeon.Read(new string('X', 100000)) == null, "input length");
+            string body = code.Substring(0, code.Length - 8);
+            Check(Dungeon.Read(Code(body + "A")) == null, "trailing moves after win");
+            Check(Dungeon.Read(Code(body.Substring(0, body.Length - 1))) == null, "incomplete proof");
+            Check(Dungeon.Read(Code(body.Substring(0, 67) + "A" + body.Substring(68))) == null, "move through border");
+            Check(Dungeon.Read(Code(body.Substring(0, 67) + "Z" + body.Substring(68))) == null, "bad direction");
+            Check(Dungeon.Read(Code(body.Replace('!', '?'))) == null, "bad tile");
             var draft = Dungeon.Create(new string('.', 64));
             Check(!draft.CanStart && !draft.Move(1) && !draft.Paint(0,'T') && !draft.Paint(63,'!') && !draft.Paint(9,'?'), "editor bounds");
             Check(draft.Paint(1,'T') && draft.Paint(8,'X') && !draft.Move(8) && draft.Move(1), "wall and treasure");
