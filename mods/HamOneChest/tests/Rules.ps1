@@ -1,5 +1,7 @@
 $ErrorActionPreference = 'Stop'
-$rules = Get-Content -Raw -LiteralPath "$PSScriptRoot/../src/Challenge.cs"
+$rules = Get-Content -Raw -LiteralPath "$PSScriptRoot/../src/Survey.cs"
+$rules += Get-Content -Raw -LiteralPath "$PSScriptRoot/../src/Challenge.cs"
+$rules += Get-Content -Raw -LiteralPath "$PSScriptRoot/SurveyFixtures.cs"
 Add-Type -TypeDefinition ($rules + @'
 namespace HamOneChest {
     public static class Tests {
@@ -9,7 +11,29 @@ namespace HamOneChest {
 
         static Challenge Start() => new Challenge { Home = 1, Chest = 42, Name = "Chest", Started = 20, LastDay = 20, Used = 7, Capacity = 10 };
 
+        static void CheckShortcuts() {
+            var scan = new Survey();
+            var run = Start();
+            var pack = EClass.pc.things;
+            pack.Add(new Thing { uid = 1, invY = 1, trait = new TraitAbility() });
+            pack.Add(new Thing { uid = 2, invY = 0, trait = new TraitAbility() });
+            pack.Add(new Thing { uid = 3, isEquipped = true });
+            run.Check(21, false, scan.Scan(run));
+            Check(run.State == Result.Active && run.Days == 1, "ability shortcuts do not fail midnight");
+
+            pack.Add(new Thing { uid = 4, invY = 1 });
+            var items = scan.Scan(run);
+            Check(items.Carried == 1, "a physical hotbar item still uses a slot");
+            run.Used = run.Capacity - 1;
+            run.Check(21, false, items);
+            Check(run.State == Result.Active, "shortcuts do not overflow an exact fit");
+            run.Check(22, false, items);
+            Check(run.State == Result.Midnight, "a physical hotbar item fails midnight");
+            pack.Clear();
+        }
+
         public static void Run() {
+            CheckShortcuts();
             var run = Start();
             var home = new Inventory { AtHome = true, Found = true, Used = 7, Capacity = 10, Carried = 3 };
             Check(!run.Check(20, false, home) && run.State == Result.Active, "exactly enough slots");

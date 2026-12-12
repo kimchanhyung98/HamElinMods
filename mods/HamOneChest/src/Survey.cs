@@ -41,7 +41,7 @@ namespace HamOneChest {
             var items = new Inventory { AtHome = EClass._zone.uid == run.Home };
             current.Clear();
             void Count(Thing t, bool carried) {
-                if (t == null || t.isDestroyed) return;
+                if (t == null || t.isDestroyed || t.trait is TraitAbility) return;
                 current.Add(t.uid);
                 if (carried && !t.isEquipped) items.Carried++;
                 if (items.Other == null && Occupied(t)) items.Other = t.Name ?? t.id;

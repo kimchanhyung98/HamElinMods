@@ -19,10 +19,11 @@ If the start check finds a problem, fix it and try again.
 ## Survive each day
 
 - Each stack in the chest or carried by the player or living companions costs one slot.
-- Equipped gear is free.
+- Equipped gear and ability shortcuts are free.
+- Physical items on the hotbar still use slots.
 - Separate stacks cost separate slots even if they could merge.
 - At no time may the total exceed the chest's actual capacity.
-- Return everything except equipped gear to the chest before midnight.
+- Return every unequipped physical item to the chest before midnight.
 - Use **Challenge status** to check your slots and days survived.
 - At or after 21:00 the mod warns you if anyone still carries loose stacks.
 - Survive another midnight to add a day to your record.
