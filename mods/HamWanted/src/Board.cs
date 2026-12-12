@@ -88,26 +88,29 @@ namespace HamWanted {
             if (!Stacks(order).Any(t => ReferenceEquals(t, item)) || item.Num < order.Quantity
                 || item.GetName(NameStyle.Full, 1) != name) return false;
 
-            // Do not consume a stack until the payout is credited. Roll back a refused transfer.
             int before = carrier.GetCurrency();
             if (before > int.MaxValue - reward) return false;
             int count = item.Num;
+            var flags = EClass.player.dialogFlags;
+            int total = Total;
+            bool consumed;
             try {
                 carrier.ModCurrency(reward);
                 if (carrier.GetCurrency() - before != reward) return false;
                 if (count == order.Quantity) item.Destroy();
                 else item.SetNum(count - order.Quantity);
-                if (!item.isDestroyed && item.Num == count) return false;
             } finally {
-                if (!item.isDestroyed && item.Num == count) {
+                // A hook can throw after the game consumes the stack. Settle from the actual result.
+                consumed = item.isDestroyed || item.Num == count - order.Quantity;
+                if (consumed) {
+                    flags[Prefix + "done_" + order.Need] = day;
+                    flags[Prefix + "total"] = total + 1;
+                } else {
                     int credited = carrier.GetCurrency() - before;
                     if (credited > 0) carrier.ModCurrency(-credited);
                 }
             }
-            var flags = EClass.player.dialogFlags;
-            flags[Prefix + "done_" + order.Need] = day;
-            flags[Prefix + "total"] = Total + 1;
-            return true;
+            return consumed;
         }
     }
 }

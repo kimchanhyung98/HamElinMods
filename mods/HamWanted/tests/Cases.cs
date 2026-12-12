@@ -44,8 +44,16 @@ namespace HamWanted {
         public BlessedState blessedState;
         public Rarity rarity;
         public string GetName(NameStyle style, int n) => id;
-        public void Destroy() { if (!Frozen) isDestroyed = true; }
-        public void SetNum(int n) { if (!Frozen) Num = n; }
+        public bool ThrowBefore, ThrowAfter;
+        public void Destroy() { SetNum(0); }
+        public void SetNum(int n) {
+            if (ThrowBefore) throw new InvalidOperationException();
+            if (!Frozen) {
+                if (n == 0) isDestroyed = true;
+                else Num = n;
+            }
+            if (ThrowAfter) throw new InvalidOperationException();
+        }
     }
 
     public static class Cases {
@@ -114,6 +122,27 @@ namespace HamWanted {
             EClass._zone.IsRegion = false;
             EClass.player = new Game();
             Check(!tomorrow.Current && new Board().Total == 0, "other save");
+            foreach (int count in new[] { 3, 4 }) {
+                foreach (bool after in new[] { false, true }) {
+                    EClass.player = new Game();
+                    EClass.world.day = 4;
+                    EClass.pc = new Chara();
+                    var stack = new Thing { Num = count, ThrowBefore = !after, ThrowAfter = after };
+                    EClass.pc.things.Add(stack);
+                    var retry = new Board();
+                    try {
+                        Ship(retry, oak, stack);
+                        throw new Exception("expected a failing inventory hook");
+                    } catch (InvalidOperationException) {}
+                    Check(retry.Done(oak) == after && retry.Total == (after ? 1 : 0), "hook completion");
+                    Check(EClass.pc.Money == (after ? 90 : 0), "hook payment");
+                    if (after) {
+                        var extra = new Thing();
+                        EClass.pc.things.Add(extra);
+                        Check(!Ship(new Board(), oak, extra), "paid only once after hook failure");
+                    }
+                }
+            }
             Console.WriteLine("PASS Ham Wanted");
         }
     }
