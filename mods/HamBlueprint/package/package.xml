@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Meta>
+  <title>Ham Blueprint</title>
+  <id>HamBlueprint</id>
+  <author>HolyHamster</author>
+  <version>0.23.362</version>
+  <loadPriority>100</loadPriority>
+  <tags>Gameplay</tags>
+  <description>Build a courtyard on your own land against a timer and a wall budget.</description>
+</Meta>
