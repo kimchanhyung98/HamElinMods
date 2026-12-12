@@ -10,11 +10,10 @@ namespace HamSmartTraining {
             internal TrainState State;
             internal Element Skill;
             internal int Price;
-            internal bool Known;
         }
 
         internal readonly List<Lesson> Lessons = new List<Lesson>();
-        internal int Contracts, ContractOrens;
+        internal int Contracts, ContractPlat, ContractOrens;
         internal long Tuition, PlatinumLeft, OrensLeft;
 
         static string Prefix(TrainerKind kind) => "ham_lesson_" + kind.Id + "_";
@@ -42,7 +41,7 @@ namespace HamSmartTraining {
                     var skill = Element.Create(row.id);
                     int cost = state == TrainState.GuildOnly ? 0 : Trainers.Cost(skill, kind);
                     plan.Lessons.Add(new Lesson {
-                        Kind = kind, State = state, Skill = skill, Price = cost, Known = pc.elements.HasBase(row.id)
+                        Kind = kind, State = state, Skill = skill, Price = cost
                     });
                     plan.Tuition += cost;
                     if (cost > 0 && (state == TrainState.Here || state == TrainState.Far)) needsContract = true;
@@ -54,7 +53,8 @@ namespace HamSmartTraining {
             int inOrens = Math.Min(plan.Contracts, Math.Max(0, orens) / Trainers.ContractMoney);
             plan.ContractOrens = inOrens * Trainers.ContractMoney;
             plan.OrensLeft = (long)orens - plan.ContractOrens;
-            plan.PlatinumLeft = pc.GetCurrency("plat") - plan.Tuition - (plan.Contracts - inOrens) * Trainers.ContractPlat;
+            plan.ContractPlat = (plan.Contracts - inOrens) * Trainers.ContractPlat;
+            plan.PlatinumLeft = pc.GetCurrency("plat") - plan.Tuition - plan.ContractPlat;
             return plan;
         }
     }
