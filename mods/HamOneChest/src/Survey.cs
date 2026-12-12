@@ -54,8 +54,11 @@ namespace HamOneChest {
             }
             var deposit = EClass.game.cards.container_deposit;
             var shipping = EClass.game.cards.container_shipping;
+            // ShipPackages takes outgoing cargo from this chest. Incoming parcels wait in listPackage.
+            var delivery = EClass.game.cards.container_deliver;
             if (deposit != null && deposit.things.Count != 0) items.Other = deposit.Name ?? deposit.id;
             else if (shipping != null && shipping.things.Count != 0) items.Other = shipping.Name ?? shipping.id;
+            else if (delivery != null && delivery.things.Count != 0) items.Other = delivery.Name ?? delivery.id;
             if (EClass._zone.IsPCFactionOrTent) {
                 foreach (Thing t in EClass._map.things) {
                     if (t == null || t.isDestroyed || t.isNPCProperty) continue;

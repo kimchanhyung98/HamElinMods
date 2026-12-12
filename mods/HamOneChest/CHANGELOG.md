@@ -10,3 +10,4 @@
 ### Fixes
 
 - Ability shortcuts no longer take up chest slots or cause a failure at midnight.
+- Items left in the delivery chest count as other storage, even when they merge with a stack already there.

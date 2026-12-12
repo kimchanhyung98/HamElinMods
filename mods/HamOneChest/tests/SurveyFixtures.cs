@@ -7,7 +7,10 @@ namespace HamOneChest {
         public static readonly Game game = new Game();
     }
     public class Game { public Cards cards = new Cards(); }
-    public class Cards { public Thing container_deposit, container_shipping; }
+    public class Cards {
+        public Thing container_deposit, container_shipping, container_deliver;
+        public List<Thing> listPackage = new List<Thing>();
+    }
     public class Map { public Items things = new Items(); }
     public class Zone {
         public int uid = 9;
@@ -25,7 +28,7 @@ namespace HamOneChest {
     }
     public class Items : List<Thing> { public int MaxCapacity; }
     public class Thing {
-        public int uid, invY, c_lockLv;
+        public int uid, invY, c_lockLv, Num;
         public bool isDestroyed, isNPCProperty, IsInstalled, isSale, IsSharedContainer, IsContainer, isEquipped;
         public string id, Name;
         public Point pos = new Point();

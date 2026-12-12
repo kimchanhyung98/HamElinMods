@@ -32,8 +32,44 @@ namespace HamOneChest {
             pack.Clear();
         }
 
+        static void CheckDelivery() {
+            var scan = new Survey();
+            var run = Start();
+            var cards = EClass.game.cards;
+            var outgoing = cards.container_deliver = new Thing { Name = "Delivery" };
+            EClass._zone.IsPCFactionOrTent = true;
+            EClass._map.things.Add(new Thing { IsInstalled = true, trait = new TraitDeliveryChest() });
+            cards.listPackage.Add(new Thing { uid = 20 });
+            run.Check(21, false, scan.Scan(run));
+            Check(run.State == Result.Active && run.Days == 1, "uncollected incoming packages are allowed");
+
+            var cargo = new Thing { uid = 21, id = "log", Num = 2 };
+            EClass.pc.things.Add(cargo);
+            Check(scan.Scan(run).Carried == 1, "cargo in pack");
+            EClass.pc.things.Remove(cargo);
+            outgoing.things.Add(cargo);
+            run.Check(22, false, scan.Scan(run));
+            Check(run.State == Result.OtherStorage && run.Days == 1, "delivery deposit cannot earn a day");
+
+            // A stack merge keeps the destination UID and destroys the source between scans.
+            run = Start();
+            outgoing.things.Clear();
+            var stack = new Thing { uid = 22, id = "log", Num = 3 };
+            EClass.pc.things.Add(cargo);
+            outgoing.things.Add(stack);
+            Check(scan.Scan(run).Other == "Delivery", "existing outgoing stack prevents a start");
+            EClass.pc.things.Remove(cargo);
+            stack.Num += cargo.Num;
+            cargo.isDestroyed = true;
+            run.Check(20, false, scan.Scan(run));
+            Check(run.State == Result.OtherStorage && run.Problem == "Delivery", "merged outgoing stack");
+            Check(new Survey().Scan(Start()).Other == "Delivery", "outgoing cargo after reload");
+            Check(cards.listPackage.Count == 1, "incoming queue untouched");
+        }
+
         public static void Run() {
             CheckShortcuts();
+            CheckDelivery();
             var run = Start();
             var home = new Inventory { AtHome = true, Found = true, Used = 7, Capacity = 10, Carried = 3 };
             Check(!run.Check(20, false, home) && run.State == Result.Active, "exactly enough slots");

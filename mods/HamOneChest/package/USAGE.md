@@ -8,7 +8,7 @@ It never moves, locks or deletes them.
 
 - Install an ordinary, unlocked chest in a permanent base of yours.
 - Stand beside it, with only one eligible chest within one tile.
-- Empty your other containers, including nested bags, the deposit box and the shipping chest.
+- Empty your other containers, including nested bags, the deposit box, the shipping chest and the outgoing delivery chest.
 - Choose **Esc → Ham → Ham One Chest → Start challenge**.
 - Review the chest and slot count, then confirm.
 
@@ -35,13 +35,13 @@ Starting a new run replaces your previous result in this slot.
 
 ## What the mod can see
 
-It checks your party, the deposit and shipping boxes, and the currently loaded player base or tent.
+It checks your party, the global deposit, shipping and delivery chests, and the currently loaded player base or tent.
 It checks other bases when you visit them.
 Away from home it keeps the last observed chest count.
 It samples the game during play, including day and zone changes, and waits for a drag to finish.
 The floor check follows previously observed item IDs and ignores natural clutter.
 It cannot see unloaded maps or transfers completed between samples.
-Normal installations and uncollected deliveries are outside the inventory count.
+Normal installations and incoming parcels waiting in the delivery queue are outside the inventory count.
 
 Records live in the game's data directory under `HamOneChest/`, separately for each local or cloud slot.
 They update independently of game saves and do not sync between devices.
