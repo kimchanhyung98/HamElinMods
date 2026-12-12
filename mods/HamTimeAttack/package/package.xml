@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Meta>
+  <title>Ham Time Attack</title>
+  <id>HamTimeAttack</id>
+  <author>HolyHamster</author>
+  <version>0.23.362</version>
+  <loadPriority>100</loadPriority>
+  <tags>Utility</tags>
+  <description>Race to gain 1,000 orens or five platinum coins and beat your best turn count for each goal.</description>
+</Meta>
