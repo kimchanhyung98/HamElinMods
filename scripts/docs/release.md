@@ -52,13 +52,14 @@ Work on `dev` and merge a pull request into `main`. Pull requests and pushes to 
 
 Each push to `main` triggers **Publish to Steam Workshop**:
 
-1. **Plan (`ubuntu-latest`, no Steam secret).** For each mod, the workflow finds its newest release tag `<Mod>/v<version>` and selects mods whose files under `mods/<Mod>/`, `scripts/Build.ps1` or `shared/` folders changed since that tag. What is not shipped is excluded: `mods/<Mod>/steamworks/`, `AGENTS.md`, `CLAUDE.md`, `touchpoints.json` and `CHANGELOG.md` (`Get-ModInputs` in `scripts/Common.ps1`). Mods without a `workshopItemId` are listed as skipped. When no publishable mod changed, or when `main` already moved to a newer commit, the run stops without starting a Windows runner or installing the game.
+1. **Plan (`ubuntu-latest`, no Steam secret).** For each mod, the workflow finds its newest release tag `<Mod>/v<version>` and selects mods whose files under `mods/<Mod>/`, `scripts/Build.ps1` or `shared/` folders changed since that tag. What is not shipped is excluded: `mods/<Mod>/steamworks/`, `mods/<Mod>/scenarios/`, `AGENTS.md`, `CLAUDE.md`, `touchpoints.json` and `CHANGELOG.md` (`Get-ModInputs` in `scripts/Common.ps1`). Mods without a `workshopItemId` are listed as skipped. When no publishable mod changed, or when `main` already moved to a newer commit, the run stops without starting a Windows runner or installing the game.
 2. **Install & Pack (`windows-latest`, `steam-workshop` environment).** It downloads the Windows version of Elin from Steam (app `2135150`) once via `.github/actions/setup-steamcmd` (serialized with **Check Elin updates** through the shared `steam-account-login` concurrency group) and runs `Pack.ps1` for every planned mod before uploading any, so a shared-code breakage never leaves a half-published release. The manual-install ZIPs are also saved as a workflow artifact.
 3. **Publish.** For each planned mod it updates `workshopItemId` with `dist/<packageFolder>/`, creates the tag `<Mod>/v<version>` on the published commit (with retries), and creates a GitHub Release on that tag with the manual-install ZIP. A failure in one mod does not stop the others; the run fails at the end and names them.
 
 The change note lists the CHANGELOG entries added since the previous release, followed by the short commit SHA; see [Release notes](#release-notes). The workflow preserves the existing Workshop title, tags, description and visibility. A mod that ships `preview.jpg` gets it as the item's thumbnail with every release, so change the thumbnail by rendering `mods/<Mod>/package/preview.jpg` again with `scripts/WorkshopPreview.ps1`; the file must stay under 1 MB. Titles, descriptions in each language and gallery pictures are kept in `mods/<Mod>/steamworks/` and go on the item page by hand; see [Workshop listing](workshop-listing.md). Local builds and pushes to `dev` do not publish.
 
 To publish without a change, for example after a game update, use **Actions → Publish to Steam Workshop → Run workflow → main** and set **mods** to `all` or to a list such as `HamElinKit`. The default, `changed`, retries whatever has not been published yet. A run whose commit is no longer the tip of `main` skips publishing, because the newer run behind it publishes the same changes.
+If a manual list repeats a mod, the planner keeps only its first occurrence.
 
 ### Add a mod
 
@@ -116,6 +117,9 @@ The table groups rows by `item_id` and uses the newest `mod` name. Each mod star
 
 - **Conversion** divides lifetime subscribers by unique visitors. The table shows changes in percentage points. **New / visitors** divides the increase in lifetime subscribers by the increase in visitors over the same period. Those increases can involve different people. A zero or missing visitor increase leaves the ratio blank.
 - **Inactive** counts lifetime subscribers minus current subscribers. Its change includes returning subscribers, so it can fall. Steam's snapshots cannot identify every unsubscribe event.
+- In **Changes between records**, select a mod to compare its consecutive samples even when the collector missed that mod on an intervening run.
+  **Each day** counts that mod's samples and uses its last reading of the local day.
+  **All mods** counts distinct collection runs.
 - The collector also saves public GitHub release tags and publication times in `releases.json` on the data branch. The dashboard matches tags to current and historical mod names. Dashed lines mark GitHub publication, which follows the Workshop upload. If the release lookup fails, the collector keeps the previous index and still records the statistics.
 
 To switch from branch publishing, allow `main` under **Settings → Environments → github-pages → Deployment branches and tags** and select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. Keep the data branch and the external scheduler in place. If the workflow already reached `main` before the switch, run **Deploy Workshop dashboard** once on `main`. Check that the next record appears on reload without another Pages deployment.

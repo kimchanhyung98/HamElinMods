@@ -8,7 +8,7 @@ Run QA on Windows with PowerShell 7, the .NET SDK and Steam running. The harness
 |---|---|---|
 | `scripts/ApiCheck.ps1` | Game references and named integration points in the installed game (2,398 references and 35 named targets in the original baseline) | Every build and after a game update |
 | `scripts/qa/Verify.ps1` | Original-save write blocking, unsaved progress in a clone, spawning, placement, save/reload, character damage, render capture, flooring, terrain height, travel, hidden medals in the active map and in a saved map left behind by travel, checkpoint restore and scenarios | Command or sandbox changes and game updates |
-| `scripts/qa/Verify.ps1 -Suite interface` | Open every page, enumerate every catalog, learn a spell and craft a workbench | Page or catalog registration changes |
+| `scripts/qa/Verify.ps1 -Suite interface` | Open every page, fail with the catalog ID on enumeration errors, learn a spell and craft a workbench | Page or catalog registration changes |
 | `scripts/qa/UiShots.ps1 -Script <file>` | Screenshots, synthetic clicks and diagnostics | UI changes and game updates |
 
 By default the harness copies the most recently written ordinary slot. Use `-SourceSlot <folder>` to select a fixture. The checks assume a character in town with bag space. Travel and crafting outcomes can vary with other saves.
@@ -168,7 +168,8 @@ Ham Smart Training steps, each written as `call|HamSmartTraining.Automation|Run|
 | `train-go` | Press the button that walks to the trainer of the selected kind. |
 | `train-talk`, `train-talk-state`, `train-talk-end` | Start the game's conversation with that trainer, log its text and choices, or end it. |
 | `train-name\|name` | Name the trainer of the selected kind on this map. A save keeps the names of the language it was made in; the captures of the Workshop pictures, taken in English, use this step. |
-| `train-say\|pact·plat·money·cancel·train`, `train-talk-expect\|yes·no\|pact` | Press a choice of the conversation: the contract, one of the two payments, the refusal or the game's training choice. Or fail unless the contract choice is, or is not, among the choices. |
+| `train-say\|pact·plat·money·cancel·train` | Press the contract, a payment, the refusal or the training choice. |
+| `train-talk-expect\|yes·no\|pact·text` | Check for the localized contract choice or literal text in the conversation. Check for `choices:` before asserting that `pact` is absent. |
 
 | Scenario | Coverage |
 |---|---|
