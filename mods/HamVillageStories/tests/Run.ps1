@@ -60,9 +60,44 @@ public static class NewsTests {
         Check(!book.Observe("1", 2, "Camp", present), "no inferred activity while away");
         Check(book.Observe("2", 2, "Camp", present) && book.Stories.Count == 10, "next day");
         Check(RecordFile.Read(RecordFile.PathFor(root, "slot", true)).Stories.Count == 0, "cloud separation");
+        RecordFile.Write(file, book);
+        book = RecordFile.Read(file);
+        for (int i = 0; i < 100; i++) {
+            Check(!book.Observe("1", 2, "Camp", present), "rollback must not repeat the census or music");
+            Check(!book.Observe("2", 2, "Camp", present), "replaying the next day must not repeat reports");
+        }
+        Check(book.Stories.Count == 10, "keep distinct reports through repeated rollbacks");
+        Check(!book.Observe("1", 1, "Renamed town", present), "deduplicate by village ID");
+        present[0] = new Resident { Id = 9, Name = "A", Doing = Activity.Music };
+        Check(book.Observe("1", 1, "Town", present) && book.Stories.Count == 11, "different resident with the same name");
+        RecordFile.Write(file, book);
+        book = RecordFile.Read(file);
+        Check(!book.Observe("1", 1, "Town", present), "new activity on a replayed day survives reload");
+
         for (int d = 3; d < 210; d++) book.Observe(d.ToString(), 2, "Camp", present);
         RecordFile.Write(file, book);
-        Check(RecordFile.Read(file).Stories.Count == 200 && book.Stories[199].Date == "209", "keep newest");
+        book = RecordFile.Read(file);
+        Check(book.Stories.Count == 200 && book.Stories[199].Date == "209", "keep newest");
+        Check(!book.Observe("110", 2, "Camp", present), "oldest retained day");
+        Check(book.Observe("109", 2, "Camp", present) && book.Stories.Count == 200, "evicted day can be reported again");
+        Check(book.Stories[0].Date == "111" && book.Headlines.Count == 2, "retain only the current day's index");
+        RecordFile.Write(file, book);
+        book = RecordFile.Read(file);
+        Check(!book.Observe("209", 2, "Camp", present) && !book.Observe("109", 2, "Camp", present), "reload after eviction");
+
+        var idle = new List<Resident> { present[1] };
+        Check(book.Observe("210", 2, "Camp", idle) && book.Stories[0].Kind == Activity.Music, "evict only the census");
+        RecordFile.Write(file, book);
+        book = RecordFile.Read(file);
+        Check(book.Observe("111", 2, "Camp", present) && book.Stories[199].Kind == Activity.Census
+            && book.Stories[198].Date == "210", "replay only the missing report on a partially retained day");
+
+        var old = RecordFile.PathFor(root, "legacy", false);
+        System.IO.File.WriteAllText(old, @"{""Day"":""1"",""Headlines"":[""2/0/Census""],
+            ""Stories"":[{""Date"":""1"",""Village"":""Camp"",""Kind"":1,""Number"":1}]}");
+        book = RecordFile.Read(old);
+        Check(!book.Observe("1", 2, "Camp", idle), "use an older file's current day index");
+        Check(book.Observe("2", 2, "Camp", idle) && book.Stories[0].Village == "Camp", "preserve earlier reports");
     }
 }
 '@

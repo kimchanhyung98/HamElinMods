@@ -11,7 +11,7 @@ namespace HamVillageStories {
 
     internal sealed class Story {
         public Activity Kind;
-        public string Date, Village, Name;
+        public string Date, Village, Name, HeadlineKey;
         public int Number;
     }
 
@@ -30,14 +30,19 @@ namespace HamVillageStories {
             if (date != Day) {
                 Day = date;
                 Headlines.Clear();
+                // A reload can return to any retained day. Older files lack per-story keys.
+                foreach (var story in Stories)
+                    if (story.Date == date && story.HeadlineKey != null) Headlines.Add(story.HeadlineKey);
             }
             bool changed = false;
             void Report(Activity kind, Resident who = null, int number = 0) {
                 if (kind == Activity.None) return;
                 // One passing resident makes the movement column. Each other activity gets a line per resident.
                 int subject = who == null || kind == Activity.Moved ? 0 : who.Id;
-                if (!Headlines.Add(zone + "/" + subject + "/" + kind)) return;
-                Stories.Add(new Story { Date = date, Village = village, Name = who?.Name, Kind = kind, Number = number });
+                string key = zone + "/" + subject + "/" + kind;
+                if (!Headlines.Add(key)) return;
+                Stories.Add(new Story { Date = date, Village = village, Name = who?.Name,
+                    Kind = kind, Number = number, HeadlineKey = key });
                 changed = true;
             }
 
