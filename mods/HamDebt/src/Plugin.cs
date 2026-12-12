@@ -23,15 +23,17 @@ namespace HamDebt {
                 var ham = HamMenu.In(__result);
                 ham.AddButton("Ham Debt", () => {
                     HamMenu.CloseAll(ham);
-                    Next(Show);
+                    Later(Show)();
                 });
             });
         }
 
-        static void Next(Action action) {
+        static Action Later(Action action, Dialog previous = null) {
             var player = EClass.player;
-            EClass.core.actionsNextFrame.Add(() => HamLog.Guard("dialog", () => {
-                if (Ready && ReferenceEquals(player, EClass.player)) action();
+            return () => EClass.core.actionsNextFrame.Add(() => HamLog.Guard("dialog", () => {
+                if (!Ready || !ReferenceEquals(player, EClass.player)) return;
+                if (previous) previous.Close();
+                action();
             }));
         }
 
@@ -48,7 +50,7 @@ namespace HamDebt {
             int left = Debt - Read(Paid);
             if (deadline == 0) {
                 Dialog.YesNo(T("다음 달 말까지 빚 10,000오렌을 갚는 도전을 시작할까? 납부한 돈은 돌려받지 못한다."),
-                    () => Next(() => {
+                    Later(() => {
                         if (!Calendar || Read(Due) != 0) return;
                         EClass.player.dialogFlags[Due] = Month + 1;
                         Show();
@@ -66,8 +68,8 @@ namespace HamDebt {
             string text = T("기한 {0}년 {1}월 말 · 남은 빚 {2}오렌 · 소지금 {3}오렌",
                 deadline / 12, deadline % 12 + 1, left, EClass.pc.GetCurrency("money"));
             Dialog.Choice(text, d => {
-                if (left > 1000) d.AddButton(T("{0}오렌 갚기", 1000), () => Next(() => Ask(1000)), false);
-                d.AddButton(T("{0}오렌 갚기", left), () => Next(() => Ask(left)), false);
+                if (left > 1000) d.AddButton(T("{0}오렌 갚기", 1000), Later(() => Ask(1000), d), false);
+                d.AddButton(T("{0}오렌 갚기", left), Later(() => Ask(left), d), false);
                 d.AddButton(Lang.Get("cancel"));
             });
         }
@@ -75,7 +77,7 @@ namespace HamDebt {
         static void Ask(int amount) {
             var player = EClass.player;
             int paid = Read(Paid);
-            Dialog.YesNo(T("소지금에서 {0}오렌을 낼까?", amount), () => Next(() => {
+            Dialog.YesNo(T("소지금에서 {0}오렌을 낼까?", amount), Later(() => {
                 if (!ReferenceEquals(player, EClass.player) || !Calendar || Read(Paid) != paid
                     || amount <= 0 || amount > Debt - paid || Read(Due) == 0) return;
                 if (Month <= Read(Due)) {

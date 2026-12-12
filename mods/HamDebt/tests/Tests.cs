@@ -28,6 +28,13 @@ public static class Tests {
         var save = EClass.player;
         var date = EClass.world.date;
         Open();
+        var stale = Dialog.actions[0];
+        EClass.player = new Player();
+        stale();
+        Flush();
+        Check(EClass.player.dialogFlags.Count == 0, "no stale dialog on a new player");
+        EClass.player = save;
+        Open();
         Check(save.dialogFlags.Count == 0, "opt in");
         Pick(0);
         Check(Dialog.title.Contains("31년 1월"), "December rollover");
