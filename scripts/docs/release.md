@@ -131,6 +131,19 @@ To switch from branch publishing, allow `main` under **Settings → Environments
 
 To preview locally, serve a copy of `scripts/stats/index.html` with `workshop-stats.csv` and optionally `releases.json` over HTTP on localhost. Get the files with `git show origin/workshop-stats-data:workshop-stats.csv` and `git show origin/workshop-stats-data:releases.json`. The browser cannot load them from a `file://` address.
 
+To check the cards with a missing reading, use this local `workshop-stats.csv` and reload the preview.
+
+```csv
+time_utc,item_id,mod,subscribers,visitors,favorites
+2026-12-08T00:00:00Z,B,B,90,70,4
+2026-12-09T00:00:00Z,B,B,100,80,3
+2026-12-12T00:00:00Z,A,A,10,8,5
+2026-12-12T01:00:00Z,A,A,12,9,5
+```
+
+- Select **24 hours** and check for 112 subscribers, a change of `+2` and coverage of `1/2 mods`.
+- Select **7 days** and check that the total stays at 112 while the change rises to `+12` and the coverage note disappears.
+
 | Column | Item page | Steam field |
 |---|---|---|
 | `visitors` | Unique visitors | `views` |
