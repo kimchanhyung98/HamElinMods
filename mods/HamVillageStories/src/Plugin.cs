@@ -83,7 +83,7 @@ namespace HamVillageStories {
                     if (c == null || c.isDestroyed || c.isDead || c.IsPC || c.memberType == FactionMemberType.Livestock
                         || !c.ExistsOnMap || c.currentZone != zone || c.pos == null) continue;
                     present.Add(new Resident {
-                        Id = c.uid, Name = c.Name, Level = c.LV, X = c.pos.x, Z = c.pos.z, Doing = CurrentActivity(c)
+                        Id = c.uid, Name = c.Name, Level = c.LV, X = c.pos.x, Z = c.pos.z, Doing = ResidentActivity.Current(c.ai)
                     });
                 }
                 var date = EClass.world.date;
@@ -113,22 +113,6 @@ namespace HamVillageStories {
             }
             if (last >= PageSize) rows.Add(HamOptionsPage.Row("", HamText.T("이전 기록"), () => offset = start + PageSize));
             return rows;
-        }
-
-        static Activity CurrentActivity(Chara c) {
-            var ai = c.ai;
-            if (ai == null || !ai.IsRunning) return Activity.None;
-            if (ai is AI_Fish) return Activity.Fishing;
-            if (ai is AI_Eat) return Activity.Eating;
-            if (ai is AI_PlayMusic) return Activity.Music;
-            if (ai is TaskWater || ai is TaskPlow) return Activity.Farming;
-            if (ai is AI_UseCrafter) return Activity.Crafting;
-            if (ai is AI_Shear || ai is AI_TendAnimal) return Activity.Animals;
-            if (ai is TaskClean) return Activity.Cleaning;
-            if (ai is AI_Meditate) return Activity.Meditation;
-            if (ai is TaskMine) return Activity.Mining;
-            if (ai is TaskHarvest) return Activity.Gathering;
-            return Activity.None;
         }
 
         static string Describe(Story e) {

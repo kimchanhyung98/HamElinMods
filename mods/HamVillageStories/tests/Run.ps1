@@ -5,12 +5,40 @@ $cases = @'
 using System.Collections.Generic;
 using HamVillageStories;
 
+// The only members of the Elin action tree read by ResidentActivity.
+public class AIAct { public bool IsRunning = true; public AIAct child; }
+public class AIWork : AIAct { }
+public class AI_Fish : AIAct { }
+public class AI_Eat : AIAct { }
+public class AI_PlayMusic : AIAct { }
+public class AI_UseCrafter : AIAct { }
+public class AI_Shear : AIAct { }
+public class AI_TendAnimal : AIAct { }
+public class AI_Meditate : AIAct { }
+public class TaskWater : AIAct { }
+public class TaskPlow : AIAct { }
+public class TaskClean : AIAct { }
+public class TaskMine : AIAct { }
+public class TaskHarvest : AIAct { }
+
 public static class NewsTests {
     static void Check(bool ok, string test) {
         if (!ok) throw new System.Exception(test);
     }
 
     public static void Run(string root) {
+        var fishing = new AI_Fish { child = new AIAct() };
+        var work = new AIWork { child = fishing };
+        Check(ResidentActivity.Current(null) == Activity.None, "no action");
+        Check(ResidentActivity.Current(fishing) == Activity.Fishing, "direct activity");
+        Check(ResidentActivity.Current(work) == Activity.Fishing, "work delegates to fishing");
+        Check(ResidentActivity.Current(new AIAct { child = work }) == Activity.Fishing, "nested work");
+        fishing.IsRunning = false;
+        Check(ResidentActivity.Current(work) == Activity.None, "finished child");
+        fishing.IsRunning = true;
+        work.IsRunning = false;
+        Check(ResidentActivity.Current(new AIAct { child = work }) == Activity.None, "stopped parent");
+
         var file = RecordFile.PathFor(root, "slot", false);
         var book = RecordFile.Read(file);
         var present = new List<Resident>();
@@ -42,7 +70,7 @@ $folder = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath(
 try {
     $file = Join-Path $folder 'Cases.cs'
     Set-Content -LiteralPath $file -Value $cases -Encoding utf8
-    Add-Type -Path @("$src/Gazette.cs", "$src/RecordFile.cs", $file) -ReferencedAssemblies $references -CompilerOptions "/nowarn:1701"
+    Add-Type -Path @("$src/Gazette.cs", "$src/ResidentActivity.cs", "$src/RecordFile.cs", $file) -ReferencedAssemblies $references -CompilerOptions "/nowarn:1701"
     [NewsTests]::Run($folder.FullName)
     'PASS Ham Village Stories'
 } finally {
