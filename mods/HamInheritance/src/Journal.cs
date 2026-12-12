@@ -36,6 +36,12 @@ namespace HamInheritance {
             Pending = parcel;
         }
 
+        internal bool Cancel(string slot, int seal) {
+            if (Pending == null || Pending.Saved || Pending.Donor != slot || Pending.Seal != seal) return false;
+            Pending = null;
+            return true;
+        }
+
         internal bool CanInvite(string slot, int received) {
             return Pending != null && Pending.Saved && Pending.Recipient == null && !string.IsNullOrEmpty(slot)
                 && slot != Pending.Donor && !Received.Contains(slot) && !Sent.Contains(slot) && received == 0;

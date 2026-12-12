@@ -135,8 +135,22 @@ namespace HamInheritance {
                 seal = book.Pending.Seal;
                 return true;
             });
-            Cargo.Take(item);
+            // Another mod can throw either before or after changing the stack.
+            // Use the observed change to decide which side of the transfer to keep.
+            int count = item.Num;
+            Exception failure = null;
+            try {
+                if (count == 1) item.Destroy();
+                else item.SetNum(count - 1);
+            } catch (Exception e) { failure = e; }
+            bool removed = count == 1 ? item.isDestroyed : !item.isDestroyed && item.Num == count - 1;
+            if (!removed) {
+                if (!item.isDestroyed && item.Num == count)
+                    Journal.Edit(Folder, book => book.Cancel(Game.id, seal));
+                throw new InvalidOperationException("Withdrawal failed", failure);
+            }
             EClass.player.dialogFlags[Sent] = seal;
+            if (failure != null) HamLog.Warn("Item removed before withdrawal hook failed: " + failure);
             Complete();
         }
 

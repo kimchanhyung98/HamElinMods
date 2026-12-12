@@ -22,6 +22,9 @@ namespace HamInheritance {
                 Reject<InvalidDataException>(() => b.Reserve("A", 0, "bag", "oak", "bag"));
                 b.Reserve("A", 0, "log", "oak", "plain");
                 Check(!b.CanSend("B", 0), "one parcel");
+                Check(!b.Cancel("B", b.Pending.Seal) && !b.Cancel("A", -1), "do not cancel another reservation");
+                Check(b.Cancel("A", b.Pending.Seal) && b.CanSend("A", 0), "unchanged bag allows immediate retry");
+                b.Reserve("A", 0, "log", "oak", "plain");
                 return true;
             });
             Journal.Edit(folder, b => {
@@ -36,6 +39,7 @@ namespace HamInheritance {
                 Check(!b.Confirm("C", seal, 0, 0, false), "wrong sender");
                 Check(!b.Confirm("A", -1, 0, 0, false), "wrong receipt");
                 Check(b.Confirm("A", seal, 0, 0, true), "successful save recovered on reload");
+                Check(!b.Cancel("A", seal), "cannot cancel a saved withdrawal");
                 Check(!b.CanInvite("A", 0) && b.CanInvite("B", 0), "no self transfer");
                 Check(!b.Confirm("C", 0, 0, 0, true), "existing character");
                 Check(!b.CanReceive("B", seal, 0), "must save new character first");

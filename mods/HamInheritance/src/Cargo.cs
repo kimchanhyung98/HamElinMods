@@ -37,14 +37,6 @@ namespace HamInheritance {
             }
         }
 
-        internal static void Take(Thing item) {
-            int count = item.Num;
-            if (count == 1) item.Destroy();
-            else item.SetNum(count - 1);
-            if (count == 1 ? !item.isDestroyed : item.Num != count - 1)
-                throw new InvalidOperationException("Withdrawal failed");
-        }
-
         internal static int Count(Parcel parcel) {
             int count = 0;
             EClass.pc.things.Foreach(t => {
