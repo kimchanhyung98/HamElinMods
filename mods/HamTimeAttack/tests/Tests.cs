@@ -32,6 +32,13 @@ public static class Tests {
         pc.ModCurrency(10000);
         save.stats.turns = 30;
         Open();
+        var stale = Dialog.actions[0];
+        EClass.player = new Player();
+        stale();
+        Flush();
+        Check(EClass.player.dialogFlags.Count == 0, "no stale dialog on a new player");
+        EClass.player = save;
+        Open();
         Pick(0);
         pc.ModCurrency(999);
         save.stats.turns = 38;

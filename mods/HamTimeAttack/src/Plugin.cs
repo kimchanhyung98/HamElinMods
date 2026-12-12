@@ -23,15 +23,17 @@ namespace HamTimeAttack {
                 var ham = HamMenu.In(__result);
                 ham.AddButton("Ham Time Attack", () => {
                     HamMenu.CloseAll(ham);
-                    Next(Show);
+                    Later(Show)();
                 });
             });
         }
 
-        static void Next(Action action) {
+        static Action Later(Action action, Dialog previous = null) {
             var player = EClass.player;
-            EClass.core.actionsNextFrame.Add(() => HamLog.Guard("dialog", () => {
-                if (Ready && ReferenceEquals(player, EClass.player)) action();
+            return () => EClass.core.actionsNextFrame.Add(() => HamLog.Guard("dialog", () => {
+                if (!Ready || !ReferenceEquals(player, EClass.player)) return;
+                if (previous) previous.Close();
+                action();
             }));
         }
 
@@ -89,13 +91,13 @@ namespace HamTimeAttack {
                 : Label(goal) + "\n" + T("증가량 {0}/{1} · {2}턴", Wallet(goal) - Read(Balance), Target(goal), Turns - Read(Started));
             Dialog.Choice(text, d => {
                 if (goal == 0) {
-                    d.AddButton(Option(1), () => Next(() => StartRun(1)), false);
-                    d.AddButton(Option(2), () => Next(() => StartRun(2)), false);
+                    d.AddButton(Option(1), Later(() => StartRun(1), d), false);
+                    d.AddButton(Option(2), Later(() => StartRun(2), d), false);
                 } else {
-                    d.AddButton(T("도전 포기"), () => Next(() => {
+                    d.AddButton(T("도전 포기"), Later(() => {
                         CheckFinish();
                         if (Read(Active) == goal) EClass.player.dialogFlags.Remove(Active);
-                    }), false);
+                    }, d), false);
                 }
                 d.AddButton(Lang.Get("cancel"));
             });
