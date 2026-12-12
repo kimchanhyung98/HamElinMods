@@ -157,10 +157,24 @@ call|HamAutoExploreWork.Automation|Run|hold|none
 call|HamAutoExploreWork.Automation|Run|config|range|20
 call|HamAutoExploreWork.Automation|Run|config|Repeat.SameFarmField|true
 call|HamAutoExploreWork.Automation|Run|goto-arena|4|3
+call|HamAutoExploreWork.Automation|Run|field-summary|4|3
+call|HamAutoExploreWork.Automation|Run|expect-said|밭이나 논의 작물을 가리킨다
+# Only the two nearest columns of Plot A fit within one tile of its corner.
+call|HamAutoExploreWork.Automation|Run|config|range|1
+call|HamAutoExploreWork.Automation|Run|field-summary|4|4
+call|HamAutoExploreWork.Automation|Run|expect-said|밭 1칸 이내 · 수확 가능 4 · 물 필요 0 · 내일 수확 예상 0
+call|HamAutoExploreWork.Automation|Run|config|range|20
 call|HamAutoExploreWork.Automation|Run|field-summary|4|4
 call|HamAutoExploreWork.Automation|Run|expect-said|수확 가능 6
 call|HamAutoExploreWork.Automation|Run|field-summary|2|6
 call|HamAutoExploreWork.Automation|Run|expect-said|수확 가능 2
+# Check the message log for Plot A while status bubbles are off.
+call|HamAutoExploreWork.Automation|Run|config|General.ShowStatus|false
+call|HamAutoExploreWork.Automation|Run|field-summary|4|4
+call|HamAutoExploreWork.Automation|Run|expect-said|수확 가능 2
+wait|10
+shot|04b-field-summary-log
+call|HamAutoExploreWork.Automation|Run|config|General.ShowStatus|true
 call|HamAutoExploreWork.Automation|Run|aim|4|4
 wait|5
 call|HamAutoExploreWork.Automation|Run|expect-aim|대상 6곳
