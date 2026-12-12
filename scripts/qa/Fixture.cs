@@ -81,7 +81,7 @@ public sealed class LabFixture : BaseUnityPlugin {
                 foreach(DictionaryEntry item in catalogs)try{
                     var rows=(IEnumerable)((Delegate)item.Value).DynamicInvoke();
                     Report("INDEX "+item.Key+" "+rows.Cast<object>().Count());
-                }catch(Exception e){Report("INDEX FAILED "+item.Key+" "+e.GetBaseException());}
+                }catch(Exception e){throw new InvalidOperationException("INDEX FAILED "+item.Key,e);}
             }
             var pages=(IList)Field("pages");
             if(pageScan>=pages.Count){Call("Go","content.items");Next();return;}
@@ -217,7 +217,11 @@ public sealed class LabFixture : BaseUnityPlugin {
                 case "scenario":
                     var cmds=(IDictionary)Field("commands");
                     var test=cmds["test.bag"];AccessTools.Field(test.GetType(),"Values").SetValue(test,new[]{"torch",initialTorch.ToString()});
-                    Call("AddStep",test);Call("StartRun");break;
+                    Call("AddStep",test);Call("StartRun");
+                    // Editing the draft before the first tick must leave the replay intact.
+                    var draft=Field("draft");
+                    ((IList)AccessTools.Field(draft.GetType(),"Steps").GetValue(draft)).Clear();
+                    break;
                 case "succeeded":
                     var report=File.ReadAllText((string)Field("activeReport"));if(!report.Contains("통과"))throw new Exception("Scenario failed");Report("SCENARIO PASS");break;
                 case "form":Call("Go","content.items");Set("focusCommand","ct.item.create");break;
