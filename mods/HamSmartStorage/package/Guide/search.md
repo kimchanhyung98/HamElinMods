@@ -18,5 +18,6 @@ Searching for `ABC123` also finds items inside a container named `ＡＢＣ１�
 ## Grouping
 
 Turning on **Group** leaves real container slots untouched and collapses items of the same kind, material and identified state into one slot visually. Click a grouped slot to open an individual strip above and pull stacks separately by charges or freshness.
+When the grid is divided into container sections, each group shows only stacks from its own container.
 
 ![Turning on Group to fold matching rods into one slot and expanding the strip to inspect charges|500](clips/group.webm)
