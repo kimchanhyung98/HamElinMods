@@ -15,6 +15,10 @@ namespace HamSmartTraining {
         internal readonly List<Lesson> Lessons = new List<Lesson>();
         internal int Contracts, ContractPlat, ContractOrens;
         internal long Tuition, PlatinumLeft, OrensLeft;
+        internal long PlatinumAfterLessons => PlatinumLeft + ContractPlat;
+        internal long OrensBeforeContracts => OrensLeft + ContractOrens;
+        internal long PlatinumIfAllPlatinum => PlatinumAfterLessons - Contracts * Trainers.ContractPlat;
+        internal long OrensIfAllOrens => OrensBeforeContracts - Contracts * Trainers.ContractMoney;
 
         static string Prefix(TrainerKind kind) => "ham_lesson_" + kind.Id + "_";
 

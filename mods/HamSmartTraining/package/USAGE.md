@@ -27,7 +27,9 @@ Click a planned row to show that trainer’s skills, then click a skill in the m
 The estimate covers the next lesson for each marked skill and one missing contract per trainer kind.
 Skills at maximum potential and lessons for guilds you have not joined show a dash and cost nothing in the plan.
 The estimate uses orens for as many whole contracts as possible and platinum coins (Pt) for the rest.
-A negative balance shows how much more platinum you need.
+When a contract is missing, two more lines compare paying all contract fees in platinum with paying all of them in orens.
+These lines include the lessons in platinum either way.
+A negative balance shows how much more of that currency you need.
 You still choose how to pay when you meet the trainer.
 After each lesson your marks stay in place and the window recalculates prices and balances.
 

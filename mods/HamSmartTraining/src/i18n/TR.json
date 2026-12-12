@@ -1,4 +1,6 @@
 {
+ "전부 Pt로 계약 시 잔액 {0} Pt / {1} 오렌": "Tüm sözleşmeler Pt ile, kalan {0} Pt / {1} oren",
+ "전부 오렌으로 계약 시 잔액 {0} Pt / {1} 오렌": "Tüm sözleşmeler oren ile, kalan {0} Pt / {1} oren",
  "수련 계획표 ({0})": "Eğitim planı ({0})",
  "Shift+클릭으로 수련 계획표에 추가하거나 뺀다.": "Shift+tık ile beceriyi plana ekle veya plandan çıkar.",
  "수련 가능": "Eğitime hazır",

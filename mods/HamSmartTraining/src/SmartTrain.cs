@@ -178,6 +178,14 @@ namespace HamSmartTraining {
                 headNote.text += "\n" + TrainText.T("수련 {0} Pt / 계약 {1}건 (오렌 우선) {2} Pt + {3} 오렌",
                     plan.Tuition, plan.Contracts, plan.ContractPlat, plan.ContractOrens.ToString("#,0"))
                     + "\n" + balance.TagColor(() => plan.PlatinumLeft >= 0);
+                if (plan.Contracts > 0) {
+                    string platinum = TrainText.T("전부 Pt로 계약 시 잔액 {0} Pt / {1} 오렌",
+                        plan.PlatinumIfAllPlatinum.ToString("#,0"), plan.OrensBeforeContracts.ToString("#,0"));
+                    string orens = TrainText.T("전부 오렌으로 계약 시 잔액 {0} Pt / {1} 오렌",
+                        plan.PlatinumAfterLessons.ToString("#,0"), plan.OrensIfAllOrens.ToString("#,0"));
+                    headNote.text += "\n" + platinum.TagColor(() => plan.PlatinumIfAllPlatinum >= 0)
+                        + "\n" + orens.TagColor(() => plan.PlatinumAfterLessons >= 0 && plan.OrensIfAllOrens >= 0);
+                }
             }
             // As tall as the note needs: one line for a trainer who teaches, more for directions.
             float width = Width - 20f - NoteMargin * 2f;
@@ -386,6 +394,8 @@ namespace HamSmartTraining {
             var state = Trainers.State(kind);
             if (plan.PlatinumLeft != EClass.pc.GetCurrency("plat") - plan.Tuition - plan.ContractPlat
                 || plan.OrensLeft != EClass.pc.GetCurrency("money") - plan.ContractOrens
+                || plan.PlatinumIfAllPlatinum != EClass.pc.GetCurrency("plat") - plan.Tuition - plan.Contracts * Trainers.ContractPlat
+                || plan.OrensIfAllOrens != EClass.pc.GetCurrency("money") - plan.Contracts * Trainers.ContractMoney
                 || plan.Lessons.Any(l => l.Price != (StateOf(l.Kind) == TrainState.GuildOnly ? 0 : Trainers.Cost(l.Skill, l.Kind))))
                 return "ERROR stale training plan";
             return "kind=" + kind.Id + " state=" + state + " rows=" + Layer.list.items.Count + " button=" + (goButton ? "go" : "none")

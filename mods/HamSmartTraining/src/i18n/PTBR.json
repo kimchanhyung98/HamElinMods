@@ -1,4 +1,6 @@
 {
+ "전부 Pt로 계약 시 잔액 {0} Pt / {1} 오렌": "Saldo com contratos em Pt: {0} Pt / {1} orens",
+ "전부 오렌으로 계약 시 잔액 {0} Pt / {1} 오렌": "Saldo com contratos em orens: {0} Pt / {1} orens",
  "수련 계획표 ({0})": "Plano de treino ({0})",
  "Shift+클릭으로 수련 계획표에 추가하거나 뺀다.": "Shift+clique adiciona ou remove uma habilidade do plano.",
  "수련 가능": "Disponível",

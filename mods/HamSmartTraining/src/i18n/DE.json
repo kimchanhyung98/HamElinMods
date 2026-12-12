@@ -1,4 +1,6 @@
 {
+ "전부 Pt로 계약 시 잔액 {0} Pt / {1} 오렌": "Rest bei allen Verträgen in Pt: {0} Pt / {1} Oren",
+ "전부 오렌으로 계약 시 잔액 {0} Pt / {1} 오렌": "Rest bei allen Verträgen in Oren: {0} Pt / {1} Oren",
  "수련 계획표 ({0})": "Trainingsplan ({0})",
  "Shift+클릭으로 수련 계획표에 추가하거나 뺀다.": "Umschalt+Klick fügt eine Fertigkeit zum Plan hinzu oder entfernt sie.",
  "수련 가능": "Training möglich",
