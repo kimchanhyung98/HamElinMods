@@ -86,7 +86,16 @@ namespace HamChaos {
             Msg.SayRaw(Report(seed));
         }
 
+        static bool AdvanceCalendar() {
+            int date = Date(), elapsed = date - Read("date");
+            if (elapsed <= 0) return false;
+            Write("date", date);
+            Write("day", Read("day") + elapsed);
+            return true;
+        }
+
         static void Finish(int seed) {
+            AdvanceCalendar();
             Write("turn", EClass.player.stats.turns);
             Write("seed", -seed);
             Msg.SayRaw(Report(-seed));
@@ -103,18 +112,12 @@ namespace HamChaos {
             if (seed <= 0) return;
             var pc = EClass.pc;
             if (pc.isDead) { Finish(seed); return; }
-            int turn = EClass.player.stats.turns, last = Read("turn"), date = Date();
-            int elapsed = Math.Max(0, date - Read("date"));
-            if (turn <= last && elapsed == 0) return;
-            var laws = Deck(seed);
-            int day = Read("day") + elapsed;
-            if (elapsed > 0) {
-                Write("date", date);
-                Write("day", day);
-                Msg.SayRaw(Report(seed));
-            }
+            if (AdvanceCalendar()) Msg.SayRaw(Report(seed));
+            int turn = EClass.player.stats.turns, last = Read("turn");
             if (turn <= last) return;
 
+            var laws = Deck(seed);
+            int day = Read("day");
             int pulses = Laws.Pulses(last, turn, Read("start"));
             long Cost(Law law) => (long)pulses * laws.Rank(law, day);
             long hunger = Cost(Law.Hunger), stamina = 0;

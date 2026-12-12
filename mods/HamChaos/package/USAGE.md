@@ -8,7 +8,7 @@ Each person plays their own save with Ham Chaos installed.
 - Check the seed and first law, then confirm to start on day 1.
 - Use **Survival record and laws** to see the seed, day, turns survived, and active laws.
 - Choose **End challenge** to retire.
-  The run also ends when the mod sees your character dead.
+  Death ends the run on the day reached by the fatal turn, without charging the dead character.
   A new run replaces the last result in this save.
 
 Play with the same mod version and agree on similar characters and start conditions.
