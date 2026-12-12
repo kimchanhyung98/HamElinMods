@@ -776,6 +776,7 @@ namespace HamAutoExploreWork {
                     string report = Farming.FieldSummary(At(p[1], p[2]));
                     Speech.Report(report);
                     if (Plugin.Instance.ShowStatus.Value && Speech.Said == before) return "ERROR no field summary bubble";
+                    if (!Plugin.Instance.ShowStatus.Value && Speech.Said != before) return "ERROR unexpected field summary bubble";
                     return report;
                 }
                 // growth|dx|dz: the growth text for a tile of the site.

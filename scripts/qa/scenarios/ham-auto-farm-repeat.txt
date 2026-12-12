@@ -171,7 +171,6 @@ call|HamAutoExploreWork.Automation|Run|expect-said|수확 가능 2
 # Check the message log for Plot A while status bubbles are off.
 call|HamAutoExploreWork.Automation|Run|config|General.ShowStatus|false
 call|HamAutoExploreWork.Automation|Run|field-summary|4|4
-call|HamAutoExploreWork.Automation|Run|expect-said|수확 가능 2
 wait|10
 shot|04b-field-summary-log
 call|HamAutoExploreWork.Automation|Run|config|General.ShowStatus|true
