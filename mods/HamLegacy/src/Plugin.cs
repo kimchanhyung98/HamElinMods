@@ -178,9 +178,14 @@ namespace HamLegacy {
                 keepsake.c_altName = T("유품 · {0}", life.Memento);
                 guest.AddThing(keepsake, false);
             }
-            EClass._zone.AddCard(guest, p);
-            EClass.player.dialogFlags[life.Flag] = guest.uid;
-            branch.AddMemeber(guest);
+            try {
+                EClass._zone.AddCard(guest, p);
+                branch.AddMemeber(guest);
+                if (!branch.members.Contains(guest)) throw new InvalidOperationException("Resident not accepted");
+            } finally {
+                if (branch.members.Contains(guest)) EClass.player.dialogFlags[life.Flag] = guest.uid;
+                else if (!guest.isDestroyed) guest.Destroy();
+            }
             Dialog.Ok(Story(life));
         }
 
