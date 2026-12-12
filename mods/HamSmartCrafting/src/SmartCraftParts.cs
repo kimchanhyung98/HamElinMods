@@ -381,6 +381,18 @@ namespace HamSmartCrafting {
                     return target.Processing != null ? "processing " + target.Name : State();
                 }
                 case "back": GoBack(); return State();
+                case "limits": {
+                    var recipe = Layer.recipe;
+                    if (p[1] == "clear") ClearLimits(Layer, recipe);
+                    else if (p[1] == "show") OpenLimits(Layer);
+                    else {
+                        var stack = new IngredientPlan(recipe, 1).Stacks[int.Parse(p[1])];
+                        int limit = int.Parse(p[2]);
+                        if (limit < IngredientLimits.Excluded) return "ERROR invalid ingredient limit";
+                        ChangeLimit(Layer, recipe, stack.Key, limit);
+                    }
+                    return State();
+                }
                 case "safe": ApplySafeCount(Layer); return State();
                 case "craft": Layer.OnClickCraft(); return "craft requested";
                 case "state": return State();
@@ -436,9 +448,15 @@ namespace HamSmartCrafting {
             if (!Layer) return "closed";
             var recipe = Layer.recipe;
             int rows = Layer.list.objects.Count(o => !ReferenceEquals(o, separator));
+            string limits = "";
+            if (recipe != null && HasLimits(Layer)) {
+                var plan = new IngredientPlan(recipe, Math.Max(1, Layer.inputNum.Num));
+                limits = " safe=" + SafeWithLimits(Layer, plan, ForecastOf(Layer).Safe)
+                    + " limits=[" + string.Join(",", plan.Stacks.Select(s => s.Limit.ToString())) + "]";
+            }
             return "node=" + Node + " rows=" + rows + " blocked=" + blockedCount + " recipe=" + (recipe == null ? "-" : recipe.id)
                 + " factory=" + (Layer.factory == null ? "-" : Layer.factory.id) + " num=" + Layer.inputNum.Num + "/" + Layer.inputNum.max
-                + " back=" + backStack.Count + " line=[" + lastStationLine + "] warn=[" + lastWarning + "]";
+                + " back=" + backStack.Count + " line=[" + lastStationLine + "] warn=[" + lastWarning + "]" + limits;
         }
     }
 
