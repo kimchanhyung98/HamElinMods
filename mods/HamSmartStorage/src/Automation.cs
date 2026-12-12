@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HamShared;
@@ -17,6 +18,8 @@ namespace HamSmartStorage {
             switch (p[0]) {
                 case "guide":
                     return HamGuideWindow.Automate(Guide.Book, p.Length < 2 ? "state" : step.Substring(step.IndexOf('|') + 1));
+                case "options":
+                    return HamOptions.Automate(p.Length < 2 ? "state" : step.Substring(step.IndexOf('|') + 1));
                 case "hooks":
                     return Plugin.HookFailures.Count == 0
                         ? "all hooks installed"
@@ -398,6 +401,28 @@ namespace HamSmartStorage {
                         TooltipManager.Instance.gameObject.SetActive(on);
                     }
                     return "tooltips=" + (on ? "on" : "off");
+                }
+                case "test-return-report": {
+                    string key = StockCount.Key("apple", 1, 0);
+                    var before = new StockCount { Complete = true, Containers = { { 1, 0 }, { 2, 0 } } };
+                    var now = new StockCount { Complete = true, Containers = { { 2, 0 }, { 1, 0 } } };
+                    before.Items[key] = new StockTotal { Name = "Apple", Count = 5 };
+                    now.Items[key] = new StockTotal { Name = "Apple", Count = 5 };
+                    var rules = new List<StockRule> { new StockRule { ZoneUid = 7, Key = key, Name = "Apple", Minimum = 5 } };
+                    if (ReturnReport.Compare(before, now, rules, 7).Count != 0) return "ERROR unchanged stock";
+                    now.Items.Clear();
+                    var missing = ReturnReport.Compare(before, now, rules, 7);
+                    if (missing.Count != 1 || !missing[0].Contains("5 -> 0 (-5)")) return "ERROR missing stock";
+                    if (ReturnReport.Compare(now, now, rules, 7).Count != 1 || ReturnReport.Compare(now, now, rules, 8).Count != 0)
+                        return "ERROR wrong alert scope";
+                    now.Containers.Remove(2);
+                    var changed = ReturnReport.Compare(before, now, rules, 7);
+                    now.Containers.Add(2, 0);
+                    now.Complete = false;
+                    var partial = ReturnReport.Compare(before, now, rules, 7);
+                    if (changed.Count != 1 || changed[0].Contains("->") || !partial.SequenceEqual(changed))
+                        return "ERROR incomplete stock comparison";
+                    return "ok return report";
                 }
                 case "snapshot-save":
                     Snapshots.CaptureCurrentZoneSync();
