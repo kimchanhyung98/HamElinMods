@@ -10,10 +10,12 @@ namespace HamChaos {
         const string Id = "ham.elin.chaos";
         const string Prefix = Id + ".";
         static Laws deck;
-        bool menuAvailable;
+        static bool available;
 
         void Awake() {
-            menuAvailable = HamHooks.Patch(new Harmony(Id), typeof(UIContextMenuManager), "Create", typeof(Plugin), postfix: nameof(SystemMenu));
+            var harmony = new Harmony(Id);
+            available = HamHooks.Patch(harmony, typeof(UIContextMenuManager), "Create", typeof(Plugin), postfix: nameof(SystemMenu))
+                && HamHooks.Patch(harmony, typeof(GameDate), "AdvanceDay", typeof(Plugin), prefix: nameof(BeforeDay));
             HamMod.Ready();
         }
 
@@ -42,6 +44,7 @@ namespace HamChaos {
                 if (!Ready()) return;
                 var game = EClass.game;
                 int seed = Read("seed");
+                if (!available && seed == 0) return;
                 var menu = HamMenu.Child(HamMenu.In(__result), "Ham Chaos");
                 void Click(string label, Action action) {
                     menu.AddButton(label, () => HamLog.Guard("chaos menu", () => {
@@ -54,7 +57,7 @@ namespace HamChaos {
                 if (seed > 0) {
                     Click(HamText.T("도전 종료"), () => Dialog.YesNo(HamText.T("도전을 종료할까?"), () =>
                         HamLog.Guard("retire", () => { if (Current()) Finish(seed); })));
-                } else {
+                } else if (available) {
                     Click(HamText.T("시드 입력 후 시작"), () => AskSeed(Current));
                 }
             });
@@ -102,18 +105,24 @@ namespace HamChaos {
         }
 
         void Update() {
-            // Leave challenges suspended if the player has no menu from which to retire.
-            if (menuAvailable) HamLog.Guard("challenge", Tick);
+            if (available) HamLog.Guard("challenge", () => Tick(null));
         }
 
-        static void Tick() {
+        // GameDate.AdvanceDay increments the date on entry. Settle completed turns before it does.
+        static void BeforeDay(GameDate __instance) {
+            HamLog.Guard("midnight", () => Tick(__instance));
+        }
+
+        static void Tick(GameDate boundary) {
             if (!Ready()) return;
             int seed = Read("seed");
             if (seed <= 0) return;
             var pc = EClass.pc;
-            if (pc.isDead) { Finish(seed); return; }
-            if (AdvanceCalendar()) Msg.SayRaw(Report(seed));
             int turn = EClass.player.stats.turns, last = Read("turn");
+            // Freeze death in Update, after the fatal turn has finished advancing the date.
+            if (boundary != null && (!ReferenceEquals(boundary, EClass.world.date) || pc.isDead || turn <= last)) return;
+            if (pc.isDead) { Finish(seed); return; }
+            if (AdvanceCalendar() && boundary == null) Msg.SayRaw(Report(seed));
             if (turn <= last) return;
 
             var laws = Deck(seed);

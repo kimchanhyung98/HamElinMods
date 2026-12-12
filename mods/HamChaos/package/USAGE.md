@@ -41,7 +41,9 @@ Hunger and sleepiness increases stop at the game's maximum.
 - Days advance when the in-game date moves forward.
   Travel and other time skips count every day crossed, even across months or years.
 - The game can process several turns between frames.
-  The laws use your position, load, money and net change in hunger at the end of the interval for all those turns.
+  Midnight splits those turns so each day uses its own law levels.
+  The 10-turn count continues across midnight.
+  Each interval uses your position, load, money and net change in hunger at its end.
 - Save normally to keep the run and score.
   Loading a save restores the run at that point, including after a death.
 - Removing the mod stops its effects.

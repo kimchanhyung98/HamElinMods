@@ -10,7 +10,9 @@ This is a local challenge mod without a Workshop item.
 - Keep the deck immutable across saves.
   Never change the map, global rules, maximum stats or inventory.
 - Register hooks through `HamHooks.Patch` and guard callbacks with `HamLog.Guard`.
-  Keep the turn monitor off if the menu hook fails.
+  Keep the turn monitor off if either hook fails.
+  Settle turns at the prefix of the active world's [GameDate.AdvanceDay](https://elin-modding-resources.github.io/Elin-Decompiled/classGameDate.html).
+  Use the completed turn count from [Chara.Tick](https://elin-modding-resources.github.io/Elin-Decompiled/classChara.html) at that boundary.
 - Run `pwsh mods/HamChaos/tests/Laws.ps1`, `pwsh mods/HamChaos/tests/Timing.ps1` and `pwsh scripts/CiCheck.ps1 -Mod HamChaos`.
   Follow the root build and compatibility checks when Elin is available.
 - In the isolated player, decline a start, then start with seed 42 and step on a field.

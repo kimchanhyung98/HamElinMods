@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HamChaos;
+using HamShared;
 using static EClass;
 
 public static class Timing {
@@ -24,8 +25,38 @@ public static class Timing {
         Call("Update");
     }
 
+    static int Midnight(bool split) {
+        Start();
+        player.stats.turns = 10;
+        if (split) Call("Update");
+        world.date.AdvanceDay();
+        player.stats.turns = 20;
+        Call("Update");
+        Call("Update");
+        return pc.mana.value;
+    }
+
     public static void Run() {
         Call("Awake");
+        Check(Midnight(false) == 79 && Midnight(true) == 79, "seed 42 unlocks Magic on day 3");
+        Start();
+        player.stats.turns = 9;
+        new GameDate().AdvanceDay();
+        Check(Flag("turn") == 0, "ignore other clocks");
+        world.date.AdvanceDay();
+        player.stats.turns++;
+        Call("Update");
+        Check(pc.mana.value == 79, "carry the partial pulse across midnight");
+
+        Start();
+        for (int day = 2; day < 10; day++) {
+            player.stats.turns += 10;
+            world.date.AdvanceDay();
+        }
+        player.stats.turns += 10;
+        Call("Update");
+        Check(pc.mana.value == 71, "seven level-one pulses and one level-two pulse");
+
         Start();
         player.stats.turns = 10;
         pc.isDead = true;
@@ -37,13 +68,29 @@ public static class Timing {
         player.stats.turns++;
         Call("Update");
         Check(Flag("day") == 3 && Flag("turn") == 10, "frozen score");
+
+        foreach (var missing in new[] { typeof(GameDate), typeof(UIContextMenuManager) }) {
+            GameDate.BeforeDay = null;
+            HamHooks.Missing = missing;
+            Call("Awake");
+            Start();
+            pc.pos.cell.IsFarmField = true;
+            player.stats.turns = 10;
+            world.date.AdvanceDay();
+            Call("Update");
+            Check(pc.stamina.value == 80 && Flag("turn") == 0, "suspend when missing " + missing.Name);
+        }
     }
 }
 
 // Only the game surface reached by Plugin. No real save, Unity scene or game installation is touched.
 class GameDate {
     internal int year = 1, month = 1, day = 1;
-    internal void AdvanceDay() { day++; }
+    internal static Action<GameDate> BeforeDay;
+    internal void AdvanceDay() {
+        BeforeDay?.Invoke(this);
+        day++;
+    }
 }
 class World { internal GameDate date = new GameDate(); }
 class Player {
@@ -104,7 +151,13 @@ namespace HamShared {
     static class HamText { internal static string T(string text, params object[] args) => string.Format(text, args); }
     static class HamLog { internal static void Guard(string label, Action action) => action(); }
     static class HamHooks {
+        internal static Type Missing;
         internal static bool Patch(HarmonyLib.Harmony mod, Type target, string member, Type owner,
-            string prefix = null, string postfix = null) => true;
+            string prefix = null, string postfix = null) {
+            if (target == Missing) return false;
+            if (target == typeof(GameDate) && member == "AdvanceDay")
+                GameDate.BeforeDay = (Action<GameDate>)Delegate.CreateDelegate(typeof(Action<GameDate>), owner, prefix);
+            return true;
+        }
     }
 }
