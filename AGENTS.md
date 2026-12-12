@@ -4,6 +4,7 @@ This repository holds HolyHamster's mods for Elin, one folder per mod. These ins
 
 | Mod | Folder | What it is | Mod instructions |
 |---|---|---|---|
+| Ham Alternate Life | `mods/HamAlternateLife/` | Compare the outcomes of two choices from a checkpoint that you reload yourself. | `mods/HamAlternateLife/AGENTS.md` |
 | Elin Kit | `mods/HamElinKit/` | Multilingual in-game editor. Players edit items, characters and terrain, and experiment on copies of their saves. Its package folder is `ElinDevTools`. | `mods/HamElinKit/AGENTS.md` |
 | Ham Smart Crafting | `mods/HamSmartCrafting/` | The Smart Craft ability: one crafting window for every station on the map, with stamina warnings. | `mods/HamSmartCrafting/AGENTS.md` |
 | Ham Smart Training | `mods/HamSmartTraining/` | The Smart Training ability: one training window for every trainer the character has a contract with. | `mods/HamSmartTraining/AGENTS.md` |
@@ -13,7 +14,6 @@ This repository holds HolyHamster's mods for Elin, one folder per mod. These ins
 | Ham Auto Explore & Work | `mods/HamAutoExploreWork/` | Automation in one mod: exploring, repeating an act on the same kind of target, area work that protects what the player built, and farming help, with a status line, stop rules and its pages in the shared settings window. | `mods/HamAutoExploreWork/AGENTS.md` |
 | Ham Guide | `mods/HamGuide/` | Prototype, not published: guide pages written in Markdown, shown in a window that looks like GitHub, with alerts, code, tables, pictures and game icons. | `mods/HamGuide/AGENTS.md` |
 | Ham NPC Tags | `mods/HamNpcTags/` | Small role tags in dark translucent boxes beneath town, base and civilized-zone NPCs (merchants, trainers, mayors, informers, healers, guild staff, unique NPCs and more). | `mods/HamNpcTags/AGENTS.md` |
-| Ham Alternate Life | `mods/HamAlternateLife/` | Compare the outcomes of two choices from a checkpoint that you reload yourself. | `mods/HamAlternateLife/AGENTS.md` |
 
 | Document | Contents |
 |---|---|
