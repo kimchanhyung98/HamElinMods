@@ -7,13 +7,13 @@ This repository holds HolyHamster's mods for Elin, one folder per mod. These ins
 | Elin Kit | `mods/HamElinKit/` | Multilingual in-game editor. Players edit items, characters and terrain, and experiment on copies of their saves. Its package folder is `ElinDevTools`. | `mods/HamElinKit/AGENTS.md` |
 | Ham Smart Crafting | `mods/HamSmartCrafting/` | The Smart Craft ability: one crafting window for every station on the map, with stamina warnings. | `mods/HamSmartCrafting/AGENTS.md` |
 | Ham Smart Training | `mods/HamSmartTraining/` | The Smart Training ability: one training window for every trainer the character has a contract with. | `mods/HamSmartTraining/AGENTS.md` |
+| Ham Legacy | `mods/HamLegacy/` | Invite past characters to a settlement as merchants or trainers and share their memories. | `mods/HamLegacy/AGENTS.md` |
 | Ham Smart Storage | `mods/HamSmartStorage/` | The Smart Storage ability: one unified grid window with native drag-and-drop over reachable containers in your base or tent, plus read-only snapshots of visited bases and tents. | `mods/HamSmartStorage/AGENTS.md` |
 | Ham Ability Window+ | `mods/HamAbilityWindow/` | A window (K) to look up, use and assign the character's abilities, which names the mod behind each mod ability. | `mods/HamAbilityWindow/AGENTS.md` |
 | Ham Rain Guard | `mods/HamRainGuard/` | Personal fix, not published: keeps rain splash particles below Unity's limit so the game does not crash when it rains. | `mods/HamRainGuard/AGENTS.md` |
 | Ham Auto Explore & Work | `mods/HamAutoExploreWork/` | Automation in one mod: exploring, repeating an act on the same kind of target, area work that protects what the player built, and farming help, with a status line, stop rules and its pages in the shared settings window. | `mods/HamAutoExploreWork/AGENTS.md` |
 | Ham Guide | `mods/HamGuide/` | Prototype, not published: guide pages written in Markdown, shown in a window that looks like GitHub, with alerts, code, tables, pictures and game icons. | `mods/HamGuide/AGENTS.md` |
 | Ham NPC Tags | `mods/HamNpcTags/` | Small role tags in dark translucent boxes beneath town, base and civilized-zone NPCs (merchants, trainers, mayors, informers, healers, guild staff, unique NPCs and more). | `mods/HamNpcTags/AGENTS.md` |
-| Ham Legacy | `mods/HamLegacy/` | Invite past characters to a settlement as merchants or trainers and share their memories. | `mods/HamLegacy/AGENTS.md` |
 
 | Document | Contents |
 |---|---|
