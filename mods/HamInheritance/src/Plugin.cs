@@ -11,13 +11,13 @@ namespace HamInheritance {
         const string Id = "ham.elin.inheritance";
         const string Sent = "ham_inheritance_sent", Received = "ham_inheritance_received", Invitation = "ham_inheritance_invitation";
         static string Folder => Path.Combine(CorePath.RootData, "HamInheritance");
-        static bool starting, enabledEvents;
-        static Game world;
+        static bool enabledEvents;
+        static Game world, starting;
 
         void Awake() {
             HamHooks.Patch(new Harmony(Id), typeof(UIContextMenuManager), "Create", typeof(Plugin), postfix: nameof(Menu));
             HamLog.Guard("inheritance events", () => {
-                Action start = () => starting = true;
+                Action start = () => starting = EClass.game;
                 Action save = () => HamLog.Guard("inheritance saved", () => {
                     if (Active()) Journal.Edit(Folder, book => Confirm(book, false));
                 });
@@ -37,11 +37,11 @@ namespace HamInheritance {
 
         static bool Active() => Loaded() && !EClass.game.isCloud && !Game.id.StartsWith("elinlab_", StringComparison.OrdinalIgnoreCase);
 
-        // The start event can precede creation of the player. Bind the invitation on the first playable frame.
+        // Only the world that raised start_new can receive an invitation on its first playable frame.
         void Update() {
-            if (!Loaded() || (ReferenceEquals(world, EClass.game) && !starting)) return;
-            bool newGame = starting;
-            starting = false;
+            if (!Loaded() || (ReferenceEquals(world, EClass.game) && starting == null)) return;
+            bool newGame = ReferenceEquals(starting, EClass.game);
+            starting = null;
             world = EClass.game;
             if (!Active()) return;
             HamLog.Guard("inheritance loaded", () => Journal.Edit(Folder, book => {
