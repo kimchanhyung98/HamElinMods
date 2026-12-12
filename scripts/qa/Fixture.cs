@@ -45,6 +45,11 @@ public sealed class LabFixture : BaseUnityPlugin {
         var run=(Func<string[],string>)AccessTools.Field(cmd.GetType(),"Run").GetValue(cmd);
         string result=run(value);Report("CMD "+id+" => "+result);
     }
+    void ExpectInvalid(string label,string id,params string[] values) {
+        try { Cmd(id,values); }
+        catch(ArgumentException e) when(e.Message.StartsWith(label+" ",StringComparison.Ordinal)) {return;}
+        throw new Exception(id+" accepted invalid "+label);
+    }
     void Next(int delay=10){step++;at=Time.frameCount+delay;}
     static void PlantMedal(){var m=ThingGen.Create("medal");EClass._zone.AddCard(m,EClass.pc.pos.Copy());m.SetHidden(true);}
     void Update() {
@@ -148,14 +153,22 @@ public sealed class LabFixture : BaseUnityPlugin {
                 case "invalid-ready": {
                     var pc=EClass.pc;
                     int hp=pc.hp,mana=pc.mana.value,stamina=pc.stamina.value,hunger=pc.hunger.value,sleep=pc.sleepiness.value;
-                    try {
-                        Cmd("scenario.pc.ready",hunger==0?"1":"0","-1");
-                        throw new Exception("Invalid sleepiness accepted");
-                    } catch(ArgumentException) {
-                        if(pc.hp!=hp||pc.mana.value!=mana||pc.stamina.value!=stamina||pc.hunger.value!=hunger||pc.sleepiness.value!=sleep)
-                            throw new Exception("Rejected scenario.pc.ready changed the character");
+                    ExpectInvalid("졸림","scenario.pc.ready",hunger==0?"1":"0","-1");
+                    ExpectInvalid("배고픔","scenario.pc.ready","-1","0");
+                    if(pc.hp!=hp||pc.mana.value!=mana||pc.stamina.value!=stamina||pc.hunger.value!=hunger||pc.sleepiness.value!=sleep)
+                        throw new Exception("Rejected scenario.pc.ready changed the character");
+                    Report("SCENARIO invalid needs left character unchanged");break;
+                }
+                case "invalid-charge": {
+                    int Torches() {
+                        int total=0;
+                        EClass.pc.things.Foreach(t=>{if(t!=null&&!t.isDestroyed&&t.id=="torch")total+=t.Num;},true);
+                        return total;
                     }
-                    Report("SCENARIO invalid sleepiness left character unchanged");break;
+                    int before=Torches();
+                    ExpectInvalid("충전","scenario.item.ensure","torch",Math.Min(before+1,9999).ToString(),"-1","");
+                    if(Torches()!=before)throw new Exception("Rejected scenario.item.ensure added torches");
+                    Report("SCENARIO invalid charge left torch count unchanged");break;
                 }
                 case "floor":
                     var f=EClass.sources.floors.rows.First(t=>t.id>0 && t.id!=EClass.pc.pos.sourceFloor.id);
