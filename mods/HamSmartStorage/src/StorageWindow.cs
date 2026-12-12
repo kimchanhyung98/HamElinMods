@@ -905,6 +905,8 @@ namespace HamSmartStorage {
             RefreshSectionHighlights();
         }
 
+        StorageBox PointedDropBox => hoveredDropBox ?? HitTestSectionBox();
+
         StorageBox HitTestSectionBox() {
             if (!IsSectionedView || !IsPointerInside(mainViewport) || !mainContent || sectionSpans.Count == 0) return null;
             var cam = EClass.ui.canvas.worldCamera;
@@ -1075,9 +1077,8 @@ namespace HamSmartStorage {
                 return true;
             }
 
-            var sectionBox = hoveredDropBox == null ? HitTestSectionBox() : null;
-            SetHoveredSectionBox(sectionBox != null && sectionBox.Ready ? sectionBox : null);
-            var target = hoveredDropBox ?? sectionBox;
+            var target = PointedDropBox;
+            SetHoveredSectionBox(hoveredDropBox == null && target != null && target.Ready ? target : null);
 
             if (target != null) {
                 if (fromStorage && ReferenceEquals(target.Backing, drag.from.container)) {
@@ -1124,7 +1125,7 @@ namespace HamSmartStorage {
 
             if (IsPointerInside(windowRect) && InputModuleEX.GetComponentOf<LayerInventory>() == null && InputModuleEX.GetComponentOf<ButtonHotItem>() == null) {
                 if (thing.Num <= 1 || !IsLiveDirect) return true;
-                var target = hoveredDropBox ?? HitTestSectionBox();
+                var target = PointedDropBox;
                 if (target != null) {
                     if (fromStorage && ReferenceEquals(target.Backing, drag.from.container)) return true;
                     bool droppedOnSidebar = hoveredDropBox != null;
@@ -4182,6 +4183,43 @@ namespace HamSmartStorage {
                 if (child.name == box.Key) return child.GetComponent<RowEvents>();
             }
             return null;
+        }
+
+        internal string CheckBlockedDropForTest() {
+            if (!IsLiveDirect || !IsSectionedView || !EClass.ui.IsDragging) return "ERROR start a drag in All first";
+            var item = StorageTransfer.ListBagItems().Find(t => t.id == "ingot" && t.Num > 1 && !t.c_isImportant);
+            var fallback = StorageTransfer.PickDepositTarget(item, Boxes);
+            if (fallback == null || !CanDropIntoBox(item, fallback, false, out _)) return "ERROR no ingot stack with a usable destination";
+            var box = Boxes.Find(b => b != fallback);
+            if (box == null) return "ERROR need a second container";
+            var state = box.State;
+            var source = item.parent;
+            int count = item.Num;
+            try {
+                // Change the scan result only. Leave the lock and the path on the map alone.
+                foreach (var unavailable in new[] { BoxState.Locked, BoxState.Blocked }) {
+                    box.State = unavailable;
+                    RebuildSidebar();
+                    var row = FindSideRow(box);
+                    if (!row) return "ERROR no row for " + unavailable;
+                    row.OnPointerEnter(null);
+                    var target = PointedDropBox;
+                    if (target != box || CanDropIntoBox(item, target, false, out var reason) || string.IsNullOrEmpty(reason))
+                        return "ERROR missing rejection for " + unavailable;
+                    if (DepositThing(item, 1, target, reloadNow: false)) return "ERROR single deposit into " + unavailable;
+                    row.OnPointerExit(null);
+                    if (hoveredDropBox != null) return "ERROR stale target after leaving " + unavailable;
+                    selectedBox = box;
+                    if (DepositThing(item, item.Num, reloadNow: false)) return "ERROR rerouted stack from " + unavailable;
+                    selectedBox = null;
+                    if (item.isDestroyed || item.Num != count || !ReferenceEquals(item.parent, source)) return "ERROR changed stack for " + unavailable;
+                }
+                return "ok locked and blocked drops rejected";
+            } finally {
+                selectedBox = null;
+                box.State = state;
+                RebuildSidebar();
+            }
         }
 
         // The game closes a window on the press of the right button, before the row gets its click.
