@@ -80,6 +80,7 @@ namespace HamTavern {
                         if (!tavern.Current) return;
                         Dialog.YesNo(HamText.T("{0}에게 {1} 1개를 내놓을까?", Names[guest], item) + "\n" + reward,
                             () => Later(() => {
+                                if (!tavern.Current) return;
                                 if (tavern.Serve(guest, meal, item, price, fame)) Board(tavern);
                                 else Dialog.Ok(HamText.T("주문이나 소지품이 바뀌었다. 다시 확인하자."));
                             }));

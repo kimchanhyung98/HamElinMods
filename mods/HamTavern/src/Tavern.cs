@@ -9,7 +9,8 @@ namespace HamTavern {
         const string Prefix = "ham_tavern_";
         internal const int Critic = 4;
         internal const int CriticReputation = 4;
-        internal readonly Chara Host = EClass.pc;
+        readonly object player = EClass.player;
+        readonly Chara Host = EClass.pc;
         internal readonly int Day = Today();
 
         static int Today() {
@@ -24,7 +25,8 @@ namespace HamTavern {
                 && EClass._map != null && EClass._zone != null && !EClass._zone.IsRegion && EClass._zone.IsPCFactionOrTent;
         }
 
-        internal bool Current => Available() && ReferenceEquals(Host, EClass.pc) && Day == Today();
+        internal bool Current => Available() && ReferenceEquals(player, EClass.player)
+            && ReferenceEquals(Host, EClass.pc) && Day == Today();
 
         int Read(string name) {
             return EClass.player.dialogFlags.TryGetValue(Prefix + name, out int value) ? value : 0;
@@ -50,7 +52,8 @@ namespace HamTavern {
                 if (meal.c_isImportant || meal.IsHotItem || meal.isEquipped || meal == Host.held || meal.IsInstalled
                     || meal.isNPCProperty || meal.isLostProperty || !meal.c_idRefCard.IsEmpty() || meal.IsContainer
                     || (meal.things != null && meal.things.Count > 0) || meal.trait.CanOnlyCarry || !meal.trait.CanBeDropped) continue;
-                if (!meal.IsIdentified || meal.IsRotting || meal.IsDecayed || meal.blessedState == BlessedState.Cursed
+                if (meal.trait.Decay != 0 && meal.MaxDecay > 0 && (meal.IsRotting || meal.IsDecayed)) continue;
+                if (!meal.IsIdentified || meal.blessedState == BlessedState.Cursed
                     || meal.blessedState == BlessedState.Doomed || !Host.CanEat(meal, true)) continue;
                 yield return meal;
             }
@@ -91,27 +94,30 @@ namespace HamTavern {
                 || (guest == Critic && !Matches(meal, Special))
                 || Price(guest, meal) != price || Fame(guest, meal) != fame) return false;
 
-            // Confirm the payout before consuming the selected dish. Undo it if the stack stays intact.
             int before = Host.GetCurrency();
             if (before > int.MaxValue - price) return false;
             int count = meal.Num;
+            var flags = EClass.player.dialogFlags;
+            int visits = Visits(guest), reputation = Reputation;
+            bool consumed;
             try {
                 Host.ModCurrency(price);
                 if (Host.GetCurrency() - before != price) return false;
                 if (count == 1) meal.Destroy();
                 else meal.SetNum(count - 1);
-                if (!meal.isDestroyed && meal.Num == count) return false;
             } finally {
-                if (!meal.isDestroyed && meal.Num == count) {
+                // A hook can throw after the game consumes the dish. Settle from the actual result.
+                consumed = meal.isDestroyed || meal.Num == count - 1;
+                if (consumed) {
+                    flags[Prefix + "served_" + guest] = Day;
+                    flags[Prefix + "visits_" + guest] = visits + 1;
+                    flags[Prefix + "reputation"] = reputation + fame;
+                } else {
                     int credited = Host.GetCurrency() - before;
                     if (credited > 0) Host.ModCurrency(-credited);
                 }
             }
-            var flags = EClass.player.dialogFlags;
-            flags[Prefix + "served_" + guest] = Day;
-            flags[Prefix + "visits_" + guest] = Visits(guest) + 1;
-            flags[Prefix + "reputation"] = Reputation + fame;
-            return true;
+            return consumed;
         }
     }
 }

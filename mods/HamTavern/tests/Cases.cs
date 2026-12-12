@@ -51,8 +51,16 @@ namespace HamTavern {
         public Element elements = new Element();
         public string GetName(NameStyle style, int n) => Name;
         public int GetPrice() => Price;
-        public void Destroy() { if (!Frozen) isDestroyed = true; }
-        public void SetNum(int n) { if (!Frozen) Num = n; }
+        public bool ThrowBefore, ThrowAfter;
+        public void Destroy() { SetNum(0); }
+        public void SetNum(int n) {
+            if (ThrowBefore) throw new InvalidOperationException();
+            if (!Frozen) {
+                if (n == 0) isDestroyed = true;
+                else Num = n;
+            }
+            if (ThrowAfter) throw new InvalidOperationException();
+        }
     }
 
     public static class Cases {
@@ -114,6 +122,30 @@ namespace HamTavern {
             Check(festival.Festival && festival.Fame(2, other) == 3, "festival");
             EClass.pc = new Chara();
             Check(!festival.Current, "changed character");
+            var oldSave = new Tavern();
+            EClass.player = new Game();
+            Check(!oldSave.Current, "changed save");
+            foreach (int count in new[] { 1, 2 }) {
+                foreach (bool after in new[] { false, true }) {
+                    EClass.player = new Game();
+                    EClass.world.day = 4;
+                    EClass.pc = new Chara();
+                    var dish = new Thing { Num = count, ThrowBefore = !after, ThrowAfter = after };
+                    EClass.pc.things.Add(dish);
+                    var retry = new Tavern();
+                    try {
+                        Sell(retry, 0, dish);
+                        throw new Exception("expected a failing inventory hook");
+                    } catch (InvalidOperationException) {}
+                    Check(retry.Served(0) == after && retry.Visits(0) == (after ? 1 : 0), "hook completion");
+                    Check(retry.Reputation == (after ? 2 : 0) && EClass.pc.Money == (after ? 170 : 0), "hook rewards");
+                    if (after) {
+                        var extra = new Thing();
+                        EClass.pc.things.Add(extra);
+                        Check(!Sell(new Tavern(), 0, extra), "paid only once after hook failure");
+                    }
+                }
+            }
             Console.WriteLine("PASS Ham Tavern");
         }
     }
