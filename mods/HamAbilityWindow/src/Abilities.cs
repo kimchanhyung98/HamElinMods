@@ -68,7 +68,7 @@ namespace HamAbilityWindow {
         internal ManaForecast(Entry choice, Entry reserve, int mana) {
             Left = choice != null && choice.CostKnown ? (long)mana - choice.Mana : (long?)null;
             Needed = reserve != null && reserve.CanReserve ? reserve.Mana : 0;
-            Warn = Needed > 0 && Left < Needed && choice.Mana > 0 && choice.Alias != reserve.Alias && choice.InStock;
+            Warn = choice != null && Needed > 0 && Left < Needed && choice.Mana > 0 && choice.Alias != reserve.Alias && choice.InStock;
         }
     }
 
